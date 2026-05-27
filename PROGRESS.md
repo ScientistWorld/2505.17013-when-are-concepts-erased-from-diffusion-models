@@ -7,7 +7,7 @@
 - Packaged a minimal faithful UCE + noise-probe benchmark for the `airliner` concept.
 - Downloaded the released UCE Airliner pipeline, CLIP ViT-B/32, and ResNet-50 weights into `data/downloads/` for offline compute-node execution.
 - Continuation audit on 2026-05-27 found that the method wrapper uses the authors' released probe code and released UCE model, while `eval/` independently scores generated artifacts without importing `method/`.
-- Prepared a two-concept extension for `airliner` and `church`. The `church` UCE pipeline was fetched from the verified Hugging Face repository `DiffusionConceptErasure/uce_church`, and the evaluator now aggregates object-concept metrics under `uce_object_*` experiments.
+- Prepared a two-concept extension for `airliner` and `church`. The `church` UCE pipeline was fetched from the verified Hugging Face repository `DiffusionConceptErasure/uce_church`, and the evaluator now aggregates object-concept metrics under method-agnostic `object_*` experiments.
 - Completed the two-concept extension and restored the milestone to `core_claim_plus`.
 - Prepared a method-axis extension for the paper's secondary observation that STEREO is more robust than UCE under noise-based probing. The released `stereo_airliner` and `stereo_church` pipelines were downloaded from the same verified Hugging Face namespace, and the main evaluator now writes top-5 classifier metrics plus multi-method score entries.
 

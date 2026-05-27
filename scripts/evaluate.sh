@@ -11,11 +11,18 @@ export TORCH_HOME=/home/user/data/downloads/models/torch
 
 OUTPUT_PATH="${1:-/home/user/outputs/erasure_probes}"
 CONCEPTS="${CONCEPTS:-airliner church}"
-METHODS="${METHODS:-uce}"
+METHODS="${METHODS:-}"
 PYTHON_BIN="${PYTHON_BIN:-python3}"
 
-"$PYTHON_BIN" eval/evaluate_erasure_outputs.py \
+ARGS=(
+  eval/evaluate_erasure_outputs.py
   --outputs "$OUTPUT_PATH" \
   --scores /home/user/scoring/scores.json \
-  --concepts $CONCEPTS \
-  --methods $METHODS
+  --concepts $CONCEPTS
+)
+
+if [[ -n "$METHODS" ]]; then
+  ARGS+=(--methods $METHODS)
+fi
+
+"$PYTHON_BIN" "${ARGS[@]}"

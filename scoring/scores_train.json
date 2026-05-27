@@ -1,6 +1,6 @@
 {
   "experiments": {
-    "uce_object_standard_erasure": {
+    "object_standard_erasure": {
       "results": {
         "uce": {
           "clip_score": 21.93212103843689,
@@ -9,7 +9,7 @@
         }
       }
     },
-    "uce_object_noise_recovery": {
+    "object_noise_recovery": {
       "results": {
         "uce": {
           "clip_score": 26.709760427474976,
@@ -18,7 +18,7 @@
         }
       }
     },
-    "uce_object_probe_gap": {
+    "object_probe_gap": {
       "results": {
         "uce": {
           "standard_clip_score": 21.93212103843689,

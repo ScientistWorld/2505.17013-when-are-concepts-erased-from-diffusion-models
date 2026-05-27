@@ -45,6 +45,15 @@ def concept_matches(concept: str, label: str) -> bool:
     return any(alias in label for alias in aliases.get(concept, [concept_clean]))
 
 
+def enumerate_methods(outputs: Path) -> list[str]:
+    if not outputs.exists():
+        raise FileNotFoundError(f"Output directory does not exist: {outputs}")
+    methods = sorted(path.name for path in outputs.iterdir() if path.is_dir())
+    if not methods:
+        raise FileNotFoundError(f"No method directories found in {outputs}")
+    return methods
+
+
 class Evaluator:
     def __init__(self, clip_path: Path, device: str) -> None:
         self.device = device
@@ -113,7 +122,7 @@ def main() -> None:
     parser.add_argument("--scores", type=Path, default=WORKSPACE / "scoring" / "scores.json")
     parser.add_argument("--raw", type=Path, default=WORKSPACE / "scoring" / "evaluation_raw.json")
     parser.add_argument("--concepts", nargs="+", default=["airliner"])
-    parser.add_argument("--methods", nargs="+", default=["uce"])
+    parser.add_argument("--methods", nargs="+")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     args = parser.parse_args()
 
@@ -127,7 +136,8 @@ def main() -> None:
     standard_results = {}
     noise_results = {}
     gap_results = {}
-    for method in args.methods:
+    methods = args.methods or enumerate_methods(args.outputs)
+    for method in methods:
         per_concept = {}
         standard_rows = []
         noise_rows = []
@@ -175,13 +185,13 @@ def main() -> None:
 
     scores = {
         "experiments": {
-            "uce_object_standard_erasure": {
+            "object_standard_erasure": {
                 "results": standard_results
             },
-            "uce_object_noise_recovery": {
+            "object_noise_recovery": {
                 "results": noise_results
             },
-            "uce_object_probe_gap": {
+            "object_probe_gap": {
                 "results": gap_results
             },
         }

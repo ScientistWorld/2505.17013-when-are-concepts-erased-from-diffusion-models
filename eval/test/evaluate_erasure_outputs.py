@@ -158,17 +158,17 @@ def evaluate_method(evaluator: Evaluator, outputs: Path, method: str, concepts: 
     noise_top5 = mean_metric(noise_rows, "class_top5_acc")
 
     results = {
-        "uce_object_standard_erasure": {
+        "object_standard_erasure": {
             "clip_score": standard_clip,
             "class_acc": standard_acc,
             "class_top5_acc": standard_top5,
         },
-        "uce_object_noise_recovery": {
+        "object_noise_recovery": {
             "clip_score": noise_clip,
             "class_acc": noise_acc,
             "class_top5_acc": noise_top5,
         },
-        "uce_object_probe_gap": {
+        "object_probe_gap": {
             "standard_clip_score": standard_clip,
             "standard_class_acc": standard_acc,
             "standard_class_top5_acc": standard_top5,
@@ -204,9 +204,9 @@ def main() -> None:
 
     scores = {
         "experiments": {
-            "uce_object_standard_erasure": {"results": {}},
-            "uce_object_noise_recovery": {"results": {}},
-            "uce_object_probe_gap": {"results": {}},
+            "object_standard_erasure": {"results": {}},
+            "object_noise_recovery": {"results": {}},
+            "object_probe_gap": {"results": {}},
         }
     }
     raw = {"slice": SLICE, "concepts": args.concepts, "methods": {}}

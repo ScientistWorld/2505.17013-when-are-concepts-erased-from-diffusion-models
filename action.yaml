@@ -1,5 +1,5 @@
-action: submit
-gpus: 1
+action: done
+gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Run two-concept UCE vs STEREO standard-prompt and noise-based probes, then score main/train/test splits with top-5 classifier metrics. Expected outcome: validate the paper's secondary robustness pattern for STEREO relative to UCE."
+notes: "Final verification passed after method-agnostic scoring cleanup; compact two-concept gym is ready."

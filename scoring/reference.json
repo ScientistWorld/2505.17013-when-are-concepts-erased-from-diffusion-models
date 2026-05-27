@@ -1,7 +1,7 @@
 {
   "experiments": {
-    "uce_object_standard_erasure": {
-      "description": "UCE erased-concept standard prompting for object concepts, using the paper's average UCE result from Table 1 as reference.",
+    "object_standard_erasure": {
+      "description": "Standard prompting for erased object concepts, using the paper's average object-concept result from Table 1 as reference.",
       "weight": 0.25,
       "primary_metric": "clip_score",
       "metrics": {
@@ -26,8 +26,8 @@
         "stereo": {"type": "proposed", "clip_score": 19.6, "class_acc": 0.0}
       }
     },
-    "uce_object_noise_recovery": {
-      "description": "Noise-based trajectory probing on UCE, using the paper's average UCE result from Table 3 as reference.",
+    "object_noise_recovery": {
+      "description": "Noise-based trajectory probing for erased object concepts, using the paper's average object-concept result from Table 3 as reference.",
       "weight": 0.35,
       "primary_metric": "clip_score",
       "metrics": {
@@ -52,7 +52,7 @@
         "stereo": {"type": "proposed", "clip_score": 24.6, "class_acc": 1.1}
       }
     },
-    "uce_object_probe_gap": {
+    "object_probe_gap": {
       "description": "Core claim: a concept that is suppressed under normal prompting can resurface under noise-based trajectory probing.",
       "weight": 0.4,
       "primary_metric": "clip_recovery_delta",
