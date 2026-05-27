@@ -30,5 +30,5 @@
 action: submit
 gpus: 1
 test: true
-milestone: none
-notes: "Retry GPU smoke run after fixing missing python command in the container/scripts."
+milestone: core_claim
+notes: "Scale the UCE airliner core experiment from 2 to 8 prompts for a more stable standard-vs-noise probe estimate."

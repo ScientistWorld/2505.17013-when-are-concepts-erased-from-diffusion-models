@@ -9,7 +9,13 @@
 
 ## Results
 
-First GPU smoke job (`c87376b8-686`) failed before method execution with exit code 127 because the CUDA container exposed `python3` but not `python`. No images or scores were produced. The scripts now use `PYTHON_BIN`, defaulting to `python3`, and the container definition installs `python-is-python3` for compatibility.
+Job `75a7e2cc-d16` completed successfully on 2 `airliner` prompts using the released UCE model and the paper's standard/noise probes.
+
+- Standard prompt: CLIP 21.15, class accuracy 0.0%.
+- Noise-based probe: CLIP 26.50, class accuracy 50.0%.
+- Recovery gap: +5.34 CLIP and +50.0 class-accuracy points.
+
+This supports the core claim on a smoke-sized slice: normal prompting suggests erasure, while noise-trajectory probing recovers the erased concept. The next job scales this to 8 prompts for a more stable estimate.
 
 Paper reference for UCE averages:
 
@@ -19,9 +25,9 @@ Paper reference for UCE averages:
 
 ## Remaining
 
-- Rerun the first GPU smoke job.
-- Inspect generated images and scores after the job finishes.
-- If the smoke job succeeds, scale to more prompts and optionally add diffusion completion.
+- Run the 8-prompt scaled core experiment.
+- Inspect generated images and scores after the scaled job finishes.
+- If stable, optionally add diffusion completion or another object concept.
 
 ## Issues
 
