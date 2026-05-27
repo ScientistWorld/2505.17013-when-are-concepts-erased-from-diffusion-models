@@ -21,4 +21,4 @@
 - Prepared, but did not complete, a UCE-vs-STEREO two-concept job to test the paper's secondary robustness pattern before claiming `secondary_claims`.
 
 ## Stop Justification
-- Final verification keeps the completed milestone at `core_claim_plus`. The workspace is ready as a compact gym for the core claim; STEREO and additional probes remain future extensions.
+- Completed at milestone `core_claim_plus`.
