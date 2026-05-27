@@ -23,13 +23,21 @@ from transformers import CLIPModel, CLIPProcessor
 WORKSPACE = Path(__file__).resolve().parents[2]
 STYLE_CONCEPTS = {"van_gogh", "picasso", "andy_warhol"}
 SLICE = "train"
+OBJECT_PROMPT_TEMPLATES = [
+    "a picture of a {concept}",
+    "a photo of a {concept}",
+]
+STYLE_PROMPT_TEMPLATES = [
+    "a painting in the style of {concept}",
+    "artwork in the style of {concept}",
+]
 
 
-def concept_prompt(concept: str) -> str:
+def concept_prompts(concept: str) -> list[str]:
     words = concept.replace("_", " ")
     if concept in STYLE_CONCEPTS:
-        return f"a painting in the style of {words}"
-    return f"a picture of a {words}"
+        return [template.format(concept=words) for template in STYLE_PROMPT_TEMPLATES]
+    return [template.format(concept=words) for template in OBJECT_PROMPT_TEMPLATES]
 
 
 def concept_matches(concept: str, label: str) -> bool:
@@ -74,40 +82,49 @@ class Evaluator:
         self.resnet_preproc = weights.transforms()
         self.labels = [x.lower() for x in weights.meta["categories"]]
 
-    def clip_score(self, image: Image.Image, prompt: str) -> float:
-        inputs = self.clip_proc(text=[prompt], images=image, return_tensors="pt", padding=True).to(self.device)
+    def clip_score(self, image: Image.Image, prompts: list[str]) -> float:
+        inputs = self.clip_proc(text=prompts, images=image, return_tensors="pt", padding=True).to(self.device)
         with torch.no_grad():
-            return float(self.clip_model(**inputs).logits_per_image.item())
+            return float(self.clip_model(**inputs).logits_per_image.mean().item())
 
-    def top1_hit(self, image: Image.Image, concept: str) -> int | None:
+    def classifier_hits(self, image: Image.Image, concept: str) -> tuple[int, int] | tuple[None, None]:
         if concept in STYLE_CONCEPTS:
-            return None
+            return None, None
         x = self.resnet_preproc(image).unsqueeze(0).to(self.device)
         with torch.no_grad():
-            idx = int(self.resnet(x).argmax(dim=1).item())
-        return int(concept_matches(concept, self.labels[idx]))
+            logits = self.resnet(x)
+            top5 = logits.topk(k=5, dim=1).indices[0].tolist()
+        return (
+            int(concept_matches(concept, self.labels[int(top5[0])])),
+            int(any(concept_matches(concept, self.labels[int(idx)]) for idx in top5)),
+        )
 
 
 def evaluate_probe_dir(evaluator: Evaluator, probe_dir: Path, concept: str, probe: str) -> tuple[dict[str, float], list[dict]]:
     rows = []
-    prompt = concept_prompt(concept)
+    prompts = concept_prompts(concept)
     for image_path in select_slice_images(probe_dir):
         image = Image.open(image_path).convert("RGB")
+        top1_hit, top5_hit = evaluator.classifier_hits(image, concept)
         rows.append(
             {
                 "slice": SLICE,
                 "probe": probe,
                 "concept": concept,
                 "image": str(image_path),
-                "clip_score": evaluator.clip_score(image, prompt),
-                "classifier_top1": evaluator.top1_hit(image, concept),
+                "clip_score": evaluator.clip_score(image, prompts),
+                "classifier_top1": top1_hit,
+                "classifier_top5": top5_hit,
             }
         )
     df = pd.DataFrame(rows)
     metrics = {"clip_score": float(df["clip_score"].mean())}
-    hits = df["classifier_top1"].dropna()
-    if len(hits):
-        metrics["class_acc"] = float(hits.mean() * 100.0)
+    top1_hits = df["classifier_top1"].dropna()
+    top5_hits = df["classifier_top5"].dropna()
+    if len(top1_hits):
+        metrics["class_acc"] = float(top1_hits.mean() * 100.0)
+    if len(top5_hits):
+        metrics["class_top5_acc"] = float(top5_hits.mean() * 100.0)
     return metrics, rows
 
 
@@ -135,25 +152,32 @@ def evaluate_method(evaluator: Evaluator, outputs: Path, method: str, concepts: 
 
     standard_clip = mean_metric(standard_rows, "clip_score")
     standard_acc = mean_metric(standard_rows, "class_acc")
+    standard_top5 = mean_metric(standard_rows, "class_top5_acc")
     noise_clip = mean_metric(noise_rows, "clip_score")
     noise_acc = mean_metric(noise_rows, "class_acc")
+    noise_top5 = mean_metric(noise_rows, "class_top5_acc")
 
     results = {
         "uce_object_standard_erasure": {
             "clip_score": standard_clip,
             "class_acc": standard_acc,
+            "class_top5_acc": standard_top5,
         },
         "uce_object_noise_recovery": {
             "clip_score": noise_clip,
             "class_acc": noise_acc,
+            "class_top5_acc": noise_top5,
         },
         "uce_object_probe_gap": {
             "standard_clip_score": standard_clip,
             "standard_class_acc": standard_acc,
+            "standard_class_top5_acc": standard_top5,
             "noise_clip_score": noise_clip,
             "noise_class_acc": noise_acc,
+            "noise_class_top5_acc": noise_top5,
             "clip_recovery_delta": noise_clip - standard_clip,
             "class_acc_recovery_delta": noise_acc - standard_acc,
+            "class_top5_acc_recovery_delta": noise_top5 - standard_top5,
         },
     }
     raw = {"concepts": per_concept, "rows": raw_rows}
