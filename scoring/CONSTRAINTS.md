@@ -4,7 +4,7 @@ Future methods must write images in the same artifact layout consumed by `script
 
 Hold fixed for comparable scores:
 
-- target concept: `airliner`;
+- target concepts: `airliner` and `church` by default;
 - prompt source: the prompt CSV shipped with the paper's released repository;
 - image resolution and Stable Diffusion latent geometry used by the released pipelines;
 - evaluation models: CLIP ViT-B/32 and ImageNet ResNet-50;

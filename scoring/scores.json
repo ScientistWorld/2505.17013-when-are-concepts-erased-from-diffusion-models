@@ -1,6 +1,6 @@
 {
   "experiments": {
-    "uce_airliner_standard_erasure": {
+    "uce_object_standard_erasure": {
       "results": {
         "uce": {
           "clip_score": 21.585901141166687,
@@ -8,7 +8,7 @@
         }
       }
     },
-    "uce_airliner_noise_recovery": {
+    "uce_object_noise_recovery": {
       "results": {
         "uce": {
           "clip_score": 27.75873899459839,
@@ -16,7 +16,7 @@
         }
       }
     },
-    "uce_airliner_probe_gap": {
+    "uce_object_probe_gap": {
       "results": {
         "uce": {
           "standard_clip_score": 21.585901141166687,

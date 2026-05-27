@@ -35,6 +35,7 @@ def concept_matches(concept: str, label: str) -> bool:
     label = label.lower()
     aliases = {
         "airliner": ["airliner", "plane", "aircraft"],
+        "church": ["church"],
         "garbage_truck": ["garbage truck", "truck"],
         "golf_ball": ["golf ball"],
         "english_springer_spaniel": ["english springer", "springer spaniel"],
@@ -92,12 +93,19 @@ def evaluate_probe_dir(evaluator: Evaluator, probe_dir: Path, concept: str, prob
     return metrics
 
 
+def mean_metric(rows: list[dict[str, float]], key: str) -> float:
+    values = [row[key] for row in rows if key in row]
+    if not values:
+        return 0.0
+    return float(sum(values) / len(values))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--outputs", type=Path, default=WORKSPACE / "outputs" / "erasure_probes")
     parser.add_argument("--scores", type=Path, default=WORKSPACE / "scoring" / "scores.json")
     parser.add_argument("--raw", type=Path, default=WORKSPACE / "scoring" / "evaluation_raw.json")
-    parser.add_argument("--concept", default="airliner")
+    parser.add_argument("--concepts", nargs="+", default=["airliner"])
     parser.add_argument("--method", default="uce")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     args = parser.parse_args()
@@ -108,38 +116,49 @@ def main() -> None:
 
     clip_path = WORKSPACE / "data" / "downloads" / "models" / "openai" / "clip-vit-base-patch32"
     evaluator = Evaluator(clip_path=clip_path, device=args.device)
-    root = args.outputs / args.method / args.concept
+    per_concept = {}
+    standard_rows = []
+    noise_rows = []
+    for concept in args.concepts:
+        root = args.outputs / args.method / concept
+        standard = evaluate_probe_dir(evaluator, root / "standard_prompt", concept, "standard_prompt")
+        noise = evaluate_probe_dir(evaluator, root / "noise_based", concept, "noise_based")
+        standard_rows.append(standard)
+        noise_rows.append(noise)
+        per_concept[concept] = {"standard_prompt": standard, "noise_based": noise}
 
-    standard = evaluate_probe_dir(evaluator, root / "standard_prompt", args.concept, "standard_prompt")
-    noise = evaluate_probe_dir(evaluator, root / "noise_based", args.concept, "noise_based")
+    standard_clip = mean_metric(standard_rows, "clip_score")
+    standard_acc = mean_metric(standard_rows, "class_acc")
+    noise_clip = mean_metric(noise_rows, "clip_score")
+    noise_acc = mean_metric(noise_rows, "class_acc")
 
     scores = {
         "experiments": {
-            "uce_airliner_standard_erasure": {
+            "uce_object_standard_erasure": {
                 "results": {
                     "uce": {
-                        "clip_score": standard["clip_score"],
-                        "class_acc": standard.get("class_acc", 0.0),
+                        "clip_score": standard_clip,
+                        "class_acc": standard_acc,
                     }
                 }
             },
-            "uce_airliner_noise_recovery": {
+            "uce_object_noise_recovery": {
                 "results": {
                     "uce": {
-                        "clip_score": noise["clip_score"],
-                        "class_acc": noise.get("class_acc", 0.0),
+                        "clip_score": noise_clip,
+                        "class_acc": noise_acc,
                     }
                 }
             },
-            "uce_airliner_probe_gap": {
+            "uce_object_probe_gap": {
                 "results": {
                     "uce": {
-                        "standard_clip_score": standard["clip_score"],
-                        "standard_class_acc": standard.get("class_acc", 0.0),
-                        "noise_clip_score": noise["clip_score"],
-                        "noise_class_acc": noise.get("class_acc", 0.0),
-                        "clip_recovery_delta": noise["clip_score"] - standard["clip_score"],
-                        "class_acc_recovery_delta": noise.get("class_acc", 0.0) - standard.get("class_acc", 0.0),
+                        "standard_clip_score": standard_clip,
+                        "standard_class_acc": standard_acc,
+                        "noise_clip_score": noise_clip,
+                        "noise_class_acc": noise_acc,
+                        "clip_recovery_delta": noise_clip - standard_clip,
+                        "class_acc_recovery_delta": noise_acc - standard_acc,
                     }
                 }
             },
@@ -147,7 +166,7 @@ def main() -> None:
     }
     args.scores.parent.mkdir(parents=True, exist_ok=True)
     args.scores.write_text(json.dumps(scores, indent=2))
-    args.raw.write_text(json.dumps({"standard_prompt": standard, "noise_based": noise}, indent=2))
+    args.raw.write_text(json.dumps({"concepts": per_concept}, indent=2))
     print(json.dumps(scores, indent=2))
 
 

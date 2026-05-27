@@ -7,6 +7,7 @@
 - Packaged a minimal faithful UCE + noise-probe benchmark for the `airliner` concept.
 - Downloaded the released UCE Airliner pipeline, CLIP ViT-B/32, and ResNet-50 weights into `data/downloads/` for offline compute-node execution.
 - Continuation audit on 2026-05-27 found that the method wrapper uses the authors' released probe code and released UCE model, while `eval/` independently scores generated artifacts without importing `method/`.
+- Prepared a two-concept extension for `airliner` and `church`. The `church` UCE pipeline was fetched from the verified Hugging Face repository `DiffusionConceptErasure/uce_church`, and the evaluator now aggregates object-concept metrics under `uce_object_*` experiments.
 
 ## Results
 
@@ -30,9 +31,13 @@ Paper reference for UCE averages:
 - Noise-based probe: CLIP 27.8, class accuracy 21.9%.
 - Recovery gap: +5.4 CLIP and +17.5 class accuracy points.
 
+## Pending Job
+
+- Submit the two-concept `airliner church` run with 8 prompts per concept. If it succeeds and preserves the standard-vs-noise recovery gap across both concepts, update the milestone to `core_claim_plus`.
+
 ## Remaining
 
-- Core environment is usable and packaged at `core_claim_plus`.
+- Core environment is usable at `core_claim`; the submitted extension is intended to make the multi-concept claim stronger.
 - Higher milestones would add more object/style concepts and the paper's diffusion-completion probe.
 - A separate baseline implementation remains optional for this first UCE-focused slice because the paper's claim is evaluated by comparing the erased model under standard prompts versus the same model under stronger probes.
 
@@ -41,8 +46,9 @@ Paper reference for UCE averages:
 - `/home/user/shared/models` is read-only in this session, so required model artifacts were downloaded to workspace-local `data/downloads/` instead of shared storage.
 - The released probe code ranked noise variants with ResNet in one path; this wrapper selects by CLIP for the noise probe to match Appendix D.3.
 - Job `c87376b8-686` exposed a container command-name issue (`python` missing); fixed by using `python3` in scripts and installing the `python` shim in the container.
+- Root `README.md` and `manifest.json` appear as read-only devtmpfs character-device mounts in this runtime. They cannot be rewritten from the workspace, so this iteration leaves them out of the commit and keeps the actual reproduction files updated.
 
 ## Deviations from Paper
 
-- Scale: the final scored job uses 16 prompts for the `airliner` concept instead of the paper's larger prompt set. The probe algorithm, eta grid, variance-scale grid, 50 denoising steps, and UCE released model are preserved.
-- Concept coverage: the benchmark covers `airliner` only. The paper averages over 10 object concepts and 3 styles.
+- Scale: the next scored job uses 8 prompts each for `airliner` and `church` instead of the paper's larger prompt set. The probe algorithm, eta grid, variance-scale grid, 50 denoising steps, and released UCE models are preserved.
+- Concept coverage: the benchmark covers two object concepts. The paper averages over 10 object concepts and 3 styles.

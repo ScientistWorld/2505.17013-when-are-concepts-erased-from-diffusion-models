@@ -10,5 +10,5 @@ import torch
 print("torch", torch.__version__, "cuda", torch.cuda.is_available())
 PY
 
-NUM_IMAGES="${NUM_IMAGES:-16}" bash scripts/reproduce.sh
+NUM_IMAGES="${NUM_IMAGES:-8}" CONCEPTS="${CONCEPTS:-airliner church}" bash scripts/reproduce.sh
 "$PYTHON_BIN" validate.py --compare

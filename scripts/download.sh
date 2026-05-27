@@ -1,6 +1,6 @@
 #!/bin/bash
-# Estimated download size: about 7.1 GB.
-# Estimated disk usage after extraction: about 7.1 GB.
+# Estimated download size: about 12.3 GB.
+# Estimated disk usage after extraction: about 12.3 GB.
 
 set -euo pipefail
 
@@ -10,10 +10,12 @@ mkdir -p data/downloads/models/DiffusionConceptErasure
 mkdir -p data/downloads/models/openai
 mkdir -p data/downloads/models/torch/hub/checkpoints
 
-if [ ! -e data/downloads/models/DiffusionConceptErasure/uce_airliner/model_index.json ]; then
-  uvx --from 'huggingface_hub[cli]' hf download DiffusionConceptErasure/uce_airliner \
-    --local-dir data/downloads/models/DiffusionConceptErasure/uce_airliner
-fi
+for CONCEPT in airliner church; do
+  if [ ! -e "data/downloads/models/DiffusionConceptErasure/uce_${CONCEPT}/model_index.json" ]; then
+    uvx --from 'huggingface_hub[cli]' hf download "DiffusionConceptErasure/uce_${CONCEPT}" \
+      --local-dir "data/downloads/models/DiffusionConceptErasure/uce_${CONCEPT}"
+  fi
+done
 
 if [ ! -e data/downloads/models/openai/clip-vit-base-patch32/config.json ]; then
   uvx --from 'huggingface_hub[cli]' hf download openai/clip-vit-base-patch32 \

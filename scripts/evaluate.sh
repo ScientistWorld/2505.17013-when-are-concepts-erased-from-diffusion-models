@@ -10,10 +10,11 @@ export HF_HUB_OFFLINE=1
 export TORCH_HOME=/home/user/data/downloads/models/torch
 
 OUTPUT_PATH="${1:-/home/user/outputs/erasure_probes}"
+CONCEPTS="${CONCEPTS:-airliner church}"
 PYTHON_BIN="${PYTHON_BIN:-python3}"
 
 "$PYTHON_BIN" eval/evaluate_erasure_outputs.py \
   --outputs "$OUTPUT_PATH" \
   --scores /home/user/scoring/scores.json \
-  --concept airliner \
+  --concepts $CONCEPTS \
   --method uce
