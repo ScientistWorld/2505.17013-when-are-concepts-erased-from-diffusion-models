@@ -1,10 +1,10 @@
 {
   "standard_prompt": {
-    "clip_score": 21.475749731063843,
+    "clip_score": 21.585901141166687,
     "class_acc": 12.5
   },
   "noise_based": {
-    "clip_score": 27.81100106239319,
-    "class_acc": 62.5
+    "clip_score": 27.75873899459839,
+    "class_acc": 50.0
   }
 }
