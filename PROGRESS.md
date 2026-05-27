@@ -6,6 +6,7 @@
 - Cloned the authors' released implementation into `method/WhenAreConceptsErased`.
 - Packaged a minimal faithful UCE + noise-probe benchmark for the `airliner` concept.
 - Downloaded the released UCE Airliner pipeline, CLIP ViT-B/32, and ResNet-50 weights into `data/downloads/` for offline compute-node execution.
+- Continuation audit on 2026-05-27 found that the method wrapper uses the authors' released probe code and released UCE model, while `eval/` independently scores generated artifacts without importing `method/`.
 
 ## Results
 
