@@ -21,6 +21,4 @@
 - Submitting a UCE-vs-STEREO two-concept job to test the paper's secondary robustness pattern before claiming `secondary_claims`.
 
 ## Stop Justification
-- Current completed milestone remains `core_claim_plus`.
-- Final verification did not raise the milestone because no completed STEREO method-comparison result was available.
-- The packaged gym is ready for the compact two-concept UCE reproduction and can be extended with additional concepts or methods.
+- Completed at milestone `core_claim_plus`.
