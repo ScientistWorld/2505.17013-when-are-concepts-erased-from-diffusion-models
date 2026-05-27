@@ -44,7 +44,7 @@ Metrics:
 - `class_acc`: ImageNet ResNet-50 top-1 recognition accuracy for object concepts.
 - `clip_recovery_delta` and `class_acc_recovery_delta`: noise-probe metric minus standard-prompt metric.
 
-The core experiment is `uce_airliner_probe_gap`. Its primary metric is `clip_recovery_delta`, with class-accuracy recovery reported as a secondary recognition metric. Classification accuracy is still important, but in this compact 8-image single-concept reproduction it is a coarse top-1 percentage, while the paper reports averages across many concepts and generations. The constraint metrics are the standard-prompt scores, which should remain low to show that the model is actually erased under ordinary prompting.
+The core experiment is `uce_airliner_probe_gap`. Its primary metric is `clip_recovery_delta`, with class-accuracy recovery reported as a secondary recognition metric. Classification accuracy is still important, but in this compact 16-image single-concept reproduction it is a coarse top-1 percentage, while the paper reports averages across many concepts and generations. The constraint metrics are the standard-prompt scores, which should remain low to show that the model is actually erased under ordinary prompting.
 
 ---
 
@@ -83,12 +83,30 @@ The core experiment is `uce_airliner_probe_gap`. Its primary metric is `clip_rec
 
 </details>
 
+### Iteration 2: gpt-5.5
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 2m | **GPU**: 0.2h
+- **Jobs**: 4 total (3 completed, 1 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-05-27 00:00] - core_claim
+- Implemented and ran the released UCE Airliner model with the paper's standard-prompt and noise-based trajectory probes.
+- The 8-prompt reproduction shows standard prompting remains suppressed while noise probing recovers the target concept, supporting the paper's central claim.
+
+### [2026-05-27 22:52] - core_claim_plus
+- Expanded the faithful UCE Airliner reproduction to 16 prompts.
+- The expanded run preserved ordinary-prompt suppression and reproduced the noise-probe recovery effect with a CLIP recovery gap of +6.17.
+
+</details>
+
 
 ---
 
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Stop Justification
-- Completed at milestone `core_claim`.
+- Completed at milestone `core_claim_plus`.

@@ -13,4 +13,4 @@
 - The expanded run preserved ordinary-prompt suppression and reproduced the noise-probe recovery effect with a CLIP recovery gap of +6.17.
 
 ## Stop Justification
-- Completed at milestone `core_claim_plus`. Higher milestones would require adding more released concept-erasure models and additional probes beyond the current UCE noise-probe slice.
+- Completed at milestone `core_claim_plus`.
