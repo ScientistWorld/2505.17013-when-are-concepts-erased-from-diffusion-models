@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
+action: done
 gpus: 1
 test: false
-milestone: core_claim
-notes: "Resubmit the prepared faithful UCE standard-prompt and noise-based probes on airliner and church (8 prompts each), then evaluate aggregate object-concept recovery metrics."
+milestone: core_claim_plus
+notes: "Completed and validated the two-concept UCE standard-prompt vs noise-probe reproduction. Aggregate recovery gap is +4.24 CLIP and +18.75 class-accuracy points across airliner and church."

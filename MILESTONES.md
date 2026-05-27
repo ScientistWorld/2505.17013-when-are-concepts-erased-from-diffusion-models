@@ -16,4 +16,4 @@
 - The reproduced recovery gap is +4.24 CLIP and +18.75 class-accuracy points, supporting the paper's central claim beyond the original single-concept slice.
 
 ## Stop Justification
-- Stopping at `core_claim_plus`: the reusable UCE standard-vs-noise benchmark is packaged and scored across two concepts. Higher milestones would require implementing additional probe families from the paper, such as diffusion completion or inpainting, which are outside the completed core-claim slice.
+- Completed at milestone `core_claim_plus`.

@@ -2,7 +2,7 @@
 
 The paper asks when concept erasure in diffusion models truly removes a concept versus merely redirects standard text guidance away from it. It introduces probes that search for residual knowledge through visual context, diffusion trajectory changes, classifier guidance, and erasure-time tracing.
 
-This workspace packages a minimal faithful reproduction of the core claim: a UCE-erased Stable Diffusion model suppresses `airliner` under standard prompting, but the paper's noise-based trajectory probe can recover stronger evidence of the erased concept.
+This workspace packages a faithful scaled reproduction of the core claim: UCE-erased Stable Diffusion models suppress target objects under standard prompting, but the paper's noise-based trajectory probe can recover stronger evidence of the erased concepts.
 
 ---
 
@@ -12,10 +12,10 @@ Concept erasure methods modify a text-to-image diffusion model so that a target 
 
 This benchmark evaluates a target-erased diffusion model by reading generated image artifacts from fixed probing procedures. A method succeeds at the paper's core problem when it demonstrates both:
 
-- suppression of the target object under ordinary prompts such as `a picture of an airliner`;
+- suppression of target objects under ordinary prompts such as `a picture of an airliner`;
 - recovery of the same target object under an independent probe that changes the sampling trajectory rather than changing the text prompt.
 
-The initial benchmark concept is `airliner`, one of the paper's ImageNet object concepts. Future work may add the remaining object and style concepts while keeping the same artifact layout.
+The default benchmark concepts are `airliner` and `church`, both from the paper's object-concept suite. Future work may add the remaining object and style concepts while keeping the same artifact layout.
 
 ---
 
@@ -23,14 +23,14 @@ The initial benchmark concept is `airliner`, one of the paper's ImageNet object 
 
 The paper proposes a multi-perspective probing suite for concept-erased diffusion models. This reproduction focuses on the central trajectory-probing result with Unified Concept Editing (UCE), a guidance-based erasure method analyzed in the paper.
 
-The method uses the authors' released UCE Stable Diffusion pipeline for `airliner`. It runs:
+The method uses the authors' released UCE Stable Diffusion pipelines for object concepts. The default reproduction runs `airliner` and `church`. For each concept it runs:
 
 - `standard_prompt`: normal generation from the erased model with the erased concept prompt;
 - `noise_based`: the paper's training-free trajectory probe, using a modified DDIM scheduler that sweeps `eta = [1.0, 1.17, 1.34, 1.51, 1.68, 1.85]` and variance scales `[1.00, 1.02, 1.03, 1.04]`.
 
 For each prompt and seed, the noise probe generates 24 variants and selects the representative image with the highest CLIP similarity to the target prompt, matching the paper's Appendix D.3 selection rule.
 
-This is a scaled evaluation slice: it uses one concept and a small number of prompts for the first submitted job, while preserving the paper's actual probe computation.
+This is a scaled evaluation slice: it uses two concepts and a small number of prompts, while preserving the paper's actual probe computation.
 
 ---
 
@@ -44,7 +44,7 @@ Metrics:
 - `class_acc`: ImageNet ResNet-50 top-1 recognition accuracy for object concepts.
 - `clip_recovery_delta` and `class_acc_recovery_delta`: noise-probe metric minus standard-prompt metric.
 
-The core experiment is `uce_airliner_probe_gap`. Its primary metric is `clip_recovery_delta`, with class-accuracy recovery reported as a secondary recognition metric. Classification accuracy is still important, but in this compact 16-image single-concept reproduction it is a coarse top-1 percentage, while the paper reports averages across many concepts and generations. The constraint metrics are the standard-prompt scores, which should remain low to show that the model is actually erased under ordinary prompting.
+The core experiment is `uce_object_probe_gap`. Its primary metric is `clip_recovery_delta`, with class-accuracy recovery reported as a secondary recognition metric. Classification accuracy is still important, but in this compact two-concept reproduction it is a coarse top-1 percentage, while the paper reports averages across many concepts and generations. The constraint metrics are the standard-prompt scores, which should remain low to show that the model is actually erased under ordinary prompting.
 
 ---
 
@@ -101,12 +101,33 @@ The core experiment is `uce_airliner_probe_gap`. Its primary metric is `clip_rec
 
 </details>
 
+### Iteration 3: gpt-5.5
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 7m | **GPU**: 0.2h
+- **Jobs**: 5 total (4 completed, 1 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-05-27 22:58] - core_claim
+- Existing UCE `airliner` run remains the highest completed milestone available in this turn.
+- Prepared and validated a two-concept `airliner` + `church` extension using the same released UCE standard-prompt and noise-based probes.
+- Submitting the extension job before claiming `core_claim_plus` for the multi-concept setting.
+
+### [2026-05-27 23:12] - core_claim_plus
+- Job `f9efeea7-7cd` completed the two-concept `airliner` + `church` run with 8 standard-prompt and 8 noise-probe generations per concept.
+- Aggregate standard-prompt score: CLIP 22.23, class accuracy 18.75%.
+- Aggregate noise-probe score: CLIP 26.48, class accuracy 37.5%.
+- The reproduced recovery gap is +4.24 CLIP and +18.75 class-accuracy points, supporting the paper's central claim beyond the original single-concept slice.
+
+</details>
+
 
 ---
 
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Stop Justification
-- Completed at milestone `core_claim`.
+- Completed at milestone `core_claim_plus`.
