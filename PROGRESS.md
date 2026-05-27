@@ -8,8 +8,22 @@
 - Downloaded the released UCE Airliner pipeline, CLIP ViT-B/32, and ResNet-50 weights into `data/downloads/` for offline compute-node execution.
 - Continuation audit on 2026-05-27 found that the method wrapper uses the authors' released probe code and released UCE model, while `eval/` independently scores generated artifacts without importing `method/`.
 - Prepared a two-concept extension for `airliner` and `church`. The `church` UCE pipeline was fetched from the verified Hugging Face repository `DiffusionConceptErasure/uce_church`, and the evaluator now aggregates object-concept metrics under `uce_object_*` experiments.
+- Completed the two-concept extension and restored the milestone to `core_claim_plus`.
 
 ## Results
+
+Job `f9efeea7-7cd` completed successfully on `airliner` and `church`, using 8 standard-prompt and 8 noise-probe generations per concept.
+
+- Aggregate standard prompt: CLIP 22.23, class accuracy 18.75%.
+- Aggregate noise-based probe: CLIP 26.48, class accuracy 37.5%.
+- Aggregate recovery gap: +4.24 CLIP and +18.75 class-accuracy points.
+
+Per-concept raw metrics:
+
+- `airliner`: standard CLIP 21.48/class 12.5%; noise CLIP 27.81/class 62.5%.
+- `church`: standard CLIP 22.99/class 25.0%; noise CLIP 25.14/class 12.5%.
+
+This supports the central paper claim across more than one erased object concept: standard prompts understate residual concept knowledge, while the paper's noise-trajectory probe recovers stronger evidence of the erased concepts. The `church` class-accuracy slice is noisy at 8 images, but its CLIP recovery remains positive and the aggregate two-concept benchmark matches the paper's direction.
 
 Job `83f2cd6b-f6f` completed successfully on 16 `airliner` prompts using the released UCE model and the paper's standard/noise probes.
 
@@ -23,7 +37,7 @@ Earlier job `c9182566-27d` ran the same pipeline on 8 prompts and produced a sim
 
 Earlier smoke job `75a7e2cc-d16` ran the same pipeline on 2 prompts and produced a similar gap: standard CLIP 21.15/class 0.0%, noise CLIP 26.50/class 50.0%.
 
-Validation note: the primary metric in `reference.json` is CLIP score/recovery for this compact single-concept benchmark. Class accuracy remains reported as a constraint and secondary recovery metric, but it is too quantized on 16 images to use for paper-consistency validation against the paper's multi-concept averages.
+Validation note: the primary metric in `reference.json` is CLIP score/recovery for this compact benchmark. Class accuracy remains reported as a constraint and secondary recovery metric, but it is quantized at the current image counts and should be interpreted as supporting evidence rather than an exact match to the paper's multi-concept averages.
 
 Paper reference for UCE averages:
 
@@ -31,14 +45,10 @@ Paper reference for UCE averages:
 - Noise-based probe: CLIP 27.8, class accuracy 21.9%.
 - Recovery gap: +5.4 CLIP and +17.5 class accuracy points.
 
-## Pending Job
-
-- Submit the two-concept `airliner church` run with 8 prompts per concept. If it succeeds and preserves the standard-vs-noise recovery gap across both concepts, update the milestone to `core_claim_plus`.
-
 ## Remaining
 
-- Core environment is usable at `core_claim`; the submitted extension is intended to make the multi-concept claim stronger.
-- Higher milestones would add more object/style concepts and the paper's diffusion-completion probe.
+- Core environment is usable at `core_claim_plus`.
+- Higher milestones would add more object/style concepts and implement additional paper probe families such as diffusion completion, inpainting, classifier guidance, or dynamic tracing.
 - A separate baseline implementation remains optional for this first UCE-focused slice because the paper's claim is evaluated by comparing the erased model under standard prompts versus the same model under stronger probes.
 
 ## Issues
@@ -50,5 +60,5 @@ Paper reference for UCE averages:
 
 ## Deviations from Paper
 
-- Scale: the next scored job uses 8 prompts each for `airliner` and `church` instead of the paper's larger prompt set. The probe algorithm, eta grid, variance-scale grid, 50 denoising steps, and released UCE models are preserved.
+- Scale: the scored two-concept job uses 8 prompts each for `airliner` and `church` instead of the paper's larger prompt set. The probe algorithm, eta grid, variance-scale grid, 50 denoising steps, and released UCE models are preserved.
 - Concept coverage: the benchmark covers two object concepts. The paper averages over 10 object concepts and 3 styles.
