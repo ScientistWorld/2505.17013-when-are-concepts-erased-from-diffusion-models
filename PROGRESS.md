@@ -19,6 +19,8 @@ This supports the core claim beyond the initial smoke slice: normal prompting su
 
 Earlier smoke job `75a7e2cc-d16` ran the same pipeline on 2 prompts and produced a similar gap: standard CLIP 21.15/class 0.0%, noise CLIP 26.50/class 50.0%.
 
+Validation note: the primary metric in `reference.json` is CLIP score/recovery for this compact single-concept benchmark. Class accuracy remains reported as a constraint and secondary recovery metric, but it is too quantized on 8 images to use for paper-consistency validation against the paper's multi-concept averages.
+
 Paper reference for UCE averages:
 
 - Standard erased prompt: CLIP 22.4, class accuracy 4.4%.
