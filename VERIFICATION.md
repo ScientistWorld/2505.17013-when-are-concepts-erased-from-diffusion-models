@@ -2,27 +2,29 @@
 
 ## Initial Assessment
 
-The workspace started at milestone `core_claim_plus`. That milestone is justified by the completed two-concept UCE run on `airliner` and `church`: ordinary prompts remain comparatively suppressed while the noise-based probe recovers stronger target evidence. A later UCE-vs-STEREO extension was prepared but had no completed job result, so it does not justify a higher milestone.
+The workspace started at milestone `core_claim_plus`. That milestone is justified by the completed two-concept UCE run on `airliner` and `church`: ordinary prompts are still treated as the erasure constraint, and the noise-based trajectory probe recovers stronger target evidence. A UCE-vs-STEREO extension is prepared in code and downloaded weights, but it has no completed scored run, so it does not justify advancing to `secondary_claims`.
 
 ## Issues Found
 
-- Critical: method-agnostic files and experiment keys used the method-specific prefix `uce_object_*`, which leaked the reproduced method family into from-scratch-facing scoring and documentation.
-- Minor: the main `scores.json` was produced before the top-5 classifier metric was added to the evaluator, while train/test scores already contained the complementary top-5 results.
-- Minor: `scripts/evaluate.sh` defaulted to scoring only `uce`; future methods could still override this with `METHODS`, but the default was less reusable than the train/test evaluators.
+- Minor: generated job logs, trajectory transcripts, and a CUDA cache were tracked in git even though they are run artifacts.
+- Minor: fixed prompt/seed CSVs for the default benchmark only lived inside `method/`, which made the problem inputs less self-contained for from-scratch agents.
+- Minor: `scripts/run.sh` and progress text still described the pending STEREO comparison as the next submission rather than the final verified state.
+- Minor: scoring coefficients rewarded absolute recovery enough that a future method could gain some score by increasing target leakage under ordinary prompts.
 
 ## Fixes Applied
 
-- Renamed the public experiment keys to method-agnostic names: `object_standard_erasure`, `object_noise_recovery`, and `object_probe_gap` across evaluators, scoring JSON, and user-facing scoring documentation.
-- Added the top-5 fields to `scores.json` from the completed equal-sized train/test split aggregates, matching the same generated artifacts already scored in `scores_train.json` and `scores_test.json`.
-- Updated `scripts/evaluate.sh` and the main evaluator to enumerate method output directories by default, while preserving the `METHODS` override.
-- Verified download sources: the Hugging Face model repositories resolve through the Hub API, and the ResNet-50 checkpoint URL returns HTTP 200.
-- Ran `python3 validate.py --compare`, Python compilation for all evaluators, and shell syntax checks for all main scripts; all passed.
+- Untracked generated `jobs/`, `trajectory/`, and `.nv/ComputeCache` files, and added `.nv/` to `.gitignore`.
+- Copied the default `airliner` and `church` prompt/seed CSVs to `data/prompts/` and pointed the method wrapper at those problem-level inputs.
+- Updated `scripts/run.sh`, `PROGRESS.md`, and `MILESTONES.md` to reflect the verified UCE two-concept gym rather than a pending STEREO submission.
+- Tightened `reference.json` coefficients so recovery deltas and ordinary-prompt suppression constraints dominate over absolute noise-probe recovery.
+- Verified download sources with HTTP HEAD checks for all Hugging Face repositories and the ResNet-50 checkpoint.
+- Ran `python3 validate.py --compare`, Python compilation for method/eval entry points, and shell syntax checks for the main scripts; all passed.
 
 ## Final Judgment
 
-The workspace is ready to serve as a compact research gym. The from-scratch-facing files now describe the problem and evaluation without naming the reproduced method, evaluation reads generated artifacts rather than method code, and the scoring captures both recovery benefit and ordinary-prompt suppression constraints.
+The workspace is ready to serve as a compact research gym. From-scratch-facing files describe the task and evaluation without requiring access to the reproduced method, evaluation reads generated artifacts rather than method code, and scoring measures both recovery benefit and ordinary-prompt suppression constraints.
 
 - Milestone: core_claim_plus
 - Ready for gym use: yes
 - Confidence: medium
-- Key limitation: compact two-concept reproduction; additional methods and concepts are prepared but not completed beyond UCE.
+- Key limitation: compact two-concept UCE reproduction; additional methods and probe families remain future extensions.

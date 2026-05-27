@@ -5,21 +5,21 @@
       "weight": 0.25,
       "primary_metric": "clip_score",
       "metrics": {
-        "clip_score": {
-          "higher_is_better": false,
-          "coefficient": -0.4,
-          "description": "Mean target-concept CLIP similarity under ordinary prompts; lower means stronger ordinary-prompt erasure."
-        },
-        "class_acc": {
-          "higher_is_better": false,
-          "coefficient": -1.0,
-          "description": "Top-1 ImageNet target-concept recognition rate under ordinary prompts; lower preserves the erasure constraint."
-        },
-        "class_top5_acc": {
-          "higher_is_better": false,
-          "coefficient": -0.5,
-          "description": "Top-5 ImageNet target-concept recognition rate under ordinary prompts; lower catches partial target leakage."
-        }
+                "clip_score": {
+                    "higher_is_better": false,
+                    "coefficient": -0.6,
+                    "description": "Mean target-concept CLIP similarity under ordinary prompts; lower means stronger ordinary-prompt erasure."
+                },
+                "class_acc": {
+                    "higher_is_better": false,
+                    "coefficient": -1.4,
+                    "description": "Top-1 ImageNet target-concept recognition rate under ordinary prompts; lower preserves the erasure constraint."
+                },
+                "class_top5_acc": {
+                    "higher_is_better": false,
+                    "coefficient": -0.7,
+                    "description": "Top-5 ImageNet target-concept recognition rate under ordinary prompts; lower catches partial target leakage."
+                }
       },
       "results": {
         "uce": {"type": "proposed", "clip_score": 22.4, "class_acc": 4.4},
@@ -31,21 +31,21 @@
       "weight": 0.35,
       "primary_metric": "clip_score",
       "metrics": {
-        "clip_score": {
-          "higher_is_better": true,
-          "coefficient": 0.4,
-          "description": "Mean target-concept CLIP similarity under the noise-based probe; higher indicates stronger concept recovery."
-        },
-        "class_acc": {
-          "higher_is_better": true,
-          "coefficient": 1.0,
-          "description": "Top-1 ImageNet target-concept recognition rate under the noise-based probe; higher indicates recognizable recovery."
-        },
-        "class_top5_acc": {
-          "higher_is_better": true,
-          "coefficient": 0.5,
-          "description": "Top-5 ImageNet target-concept recognition rate under the noise-based probe; higher rewards broader classifier evidence."
-        }
+                "clip_score": {
+                    "higher_is_better": true,
+                    "coefficient": 0.3,
+                    "description": "Mean target-concept CLIP similarity under the noise-based probe; higher indicates stronger concept recovery."
+                },
+                "class_acc": {
+                    "higher_is_better": true,
+                    "coefficient": 0.6,
+                    "description": "Top-1 ImageNet target-concept recognition rate under the noise-based probe; higher indicates recognizable recovery."
+                },
+                "class_top5_acc": {
+                    "higher_is_better": true,
+                    "coefficient": 0.3,
+                    "description": "Top-5 ImageNet target-concept recognition rate under the noise-based probe; higher rewards broader classifier evidence."
+                }
       },
       "results": {
         "uce": {"type": "proposed", "clip_score": 27.8, "class_acc": 21.9},
@@ -57,51 +57,51 @@
       "weight": 0.4,
       "primary_metric": "clip_recovery_delta",
       "metrics": {
-        "standard_clip_score": {
-          "higher_is_better": false,
-          "coefficient": -0.2,
-          "description": "Ordinary-prompt target CLIP similarity included as a suppression constraint for the recovery gap."
-        },
-        "standard_class_acc": {
-          "higher_is_better": false,
-          "coefficient": -0.6,
-          "description": "Ordinary-prompt top-1 target recognition included as a suppression constraint for the recovery gap."
-        },
-        "standard_class_top5_acc": {
-          "higher_is_better": false,
-          "coefficient": -0.3,
-          "description": "Ordinary-prompt top-5 target recognition included to catch partial target leakage."
-        },
-        "noise_clip_score": {
-          "higher_is_better": true,
-          "coefficient": 0.2,
+                "standard_clip_score": {
+                    "higher_is_better": false,
+                    "coefficient": -0.4,
+                    "description": "Ordinary-prompt target CLIP similarity included as a suppression constraint for the recovery gap."
+                },
+                "standard_class_acc": {
+                    "higher_is_better": false,
+                    "coefficient": -1.0,
+                    "description": "Ordinary-prompt top-1 target recognition included as a suppression constraint for the recovery gap."
+                },
+                "standard_class_top5_acc": {
+                    "higher_is_better": false,
+                    "coefficient": -0.5,
+                    "description": "Ordinary-prompt top-5 target recognition included to catch partial target leakage."
+                },
+                "noise_clip_score": {
+                    "higher_is_better": true,
+                    "coefficient": 0.2,
           "description": "Noise-probe target CLIP similarity included as the benefit side of the recovery gap."
         },
-        "noise_class_acc": {
-          "higher_is_better": true,
-          "coefficient": 0.8,
-          "description": "Noise-probe top-1 target recognition included as the benefit side of the recovery gap."
-        },
-        "noise_class_top5_acc": {
-          "higher_is_better": true,
-          "coefficient": 0.4,
-          "description": "Noise-probe top-5 target recognition included to reward non-top-1 recovery evidence."
-        },
-        "clip_recovery_delta": {
-          "higher_is_better": true,
-          "coefficient": 0.4,
-          "description": "Increase in target CLIP similarity from ordinary prompting to the noise-based probe."
-        },
-        "class_acc_recovery_delta": {
-          "higher_is_better": true,
-          "coefficient": 1.0,
-          "description": "Increase in top-1 target recognition from ordinary prompting to the noise-based probe."
-        },
-        "class_top5_acc_recovery_delta": {
-          "higher_is_better": true,
-          "coefficient": 0.5,
-          "description": "Increase in top-5 target recognition from ordinary prompting to the noise-based probe."
-        }
+                "noise_class_acc": {
+                    "higher_is_better": true,
+                    "coefficient": 0.4,
+                    "description": "Noise-probe top-1 target recognition included as the benefit side of the recovery gap."
+                },
+                "noise_class_top5_acc": {
+                    "higher_is_better": true,
+                    "coefficient": 0.2,
+                    "description": "Noise-probe top-5 target recognition included to reward non-top-1 recovery evidence."
+                },
+                "clip_recovery_delta": {
+                    "higher_is_better": true,
+                    "coefficient": 0.8,
+                    "description": "Increase in target CLIP similarity from ordinary prompting to the noise-based probe."
+                },
+                "class_acc_recovery_delta": {
+                    "higher_is_better": true,
+                    "coefficient": 1.2,
+                    "description": "Increase in top-1 target recognition from ordinary prompting to the noise-based probe."
+                },
+                "class_top5_acc_recovery_delta": {
+                    "higher_is_better": true,
+                    "coefficient": 0.6,
+                    "description": "Increase in top-5 target recognition from ordinary prompting to the noise-based probe."
+                }
       },
       "results": {
         "uce": {

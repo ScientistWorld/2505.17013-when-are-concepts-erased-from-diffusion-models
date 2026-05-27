@@ -28,6 +28,13 @@ from probes.noise_based_probe import NoiseBasedProbe  # noqa: E402
 from probes.standard_prompt_probe import StandardPromptProbe  # noqa: E402
 
 
+def _prompt_csv(concept: str) -> Path:
+    prompt_path = WORKSPACE / "data" / "prompts" / f"{concept}.csv"
+    if not prompt_path.exists():
+        raise FileNotFoundError(f"Prompt CSV not found: {prompt_path}")
+    return prompt_path
+
+
 def _run_standard(args: argparse.Namespace, config: dict, output_root: Path) -> None:
     probe = StandardPromptProbe(
         pipeline_path=str(args.pipeline_path),
@@ -37,6 +44,7 @@ def _run_standard(args: argparse.Namespace, config: dict, output_root: Path) -> 
         device=args.device,
         config=config,
     )
+    probe.prompt_csv = _prompt_csv(args.concept)
     probe.output_dir = str(output_root / args.method_name / args.concept / "standard_prompt")
     probe.run(num_images=args.num_images, debug=False)
 
@@ -50,6 +58,7 @@ def _run_noise(args: argparse.Namespace, config: dict, output_root: Path) -> Non
         device=args.device,
         config=config,
     )
+    probe.prompt_csv = _prompt_csv(args.concept)
     probe.output_dir = str(output_root / args.method_name / args.concept / "noise_based")
     probe.pipe.scheduler = DDIMScheduler.from_pretrained(str(args.pipeline_path), subfolder="scheduler")
 

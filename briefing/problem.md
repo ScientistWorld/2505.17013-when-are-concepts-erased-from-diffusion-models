@@ -7,4 +7,4 @@ This benchmark evaluates a target-erased diffusion model by reading generated im
 - suppression of target objects under ordinary prompts such as `a picture of an airliner`;
 - recovery of the same target object under an independent probe that changes the sampling trajectory rather than changing the text prompt.
 
-The default benchmark concepts are `airliner` and `church`, both from the paper's object-concept suite. Future work may add the remaining object and style concepts while keeping the same artifact layout.
+The default benchmark concepts are `airliner` and `church`, both from the paper's object-concept suite. Their fixed prompt/seed CSVs are in `data/prompts/`. Future work may add the remaining object and style concepts while keeping the same artifact layout.

@@ -76,6 +76,7 @@ env/
 ENV/
 .tox/
 .local/
+.nv/
 shared/
 
 # Credentials — never commit

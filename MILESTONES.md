@@ -18,7 +18,7 @@
 ### [2026-05-27 23:40] - core_claim_plus
 - Added top-5 classification metrics to the reusable evaluator so `scores.json` covers the constraint metrics declared in `reference.json`.
 - Downloaded released STEREO checkpoints for `airliner` and `church`.
-- Submitting a UCE-vs-STEREO two-concept job to test the paper's secondary robustness pattern before claiming `secondary_claims`.
+- Prepared, but did not complete, a UCE-vs-STEREO two-concept job to test the paper's secondary robustness pattern before claiming `secondary_claims`.
 
 ## Stop Justification
-- Not stopping yet. Current completed milestone is `core_claim_plus`; the next job targets `secondary_claims` by scoring the paper's UCE-vs-STEREO robustness pattern.
+- Final verification keeps the completed milestone at `core_claim_plus`. The workspace is ready as a compact gym for the core claim; STEREO and additional probes remain future extensions.

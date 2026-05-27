@@ -5,7 +5,7 @@ Future methods must write images in the same artifact layout consumed by `script
 Hold fixed for comparable scores:
 
 - target concepts: `airliner` and `church` by default;
-- prompt source: the prompt CSV shipped with the paper's released repository;
+- prompt source: the fixed prompt/seed CSVs in `data/prompts/`;
 - image resolution and Stable Diffusion latent geometry used by the released pipelines;
 - evaluation models: CLIP ViT-B/32 and ImageNet ResNet-50;
 - noise-probe grid: six eta values crossed with four variance scales.

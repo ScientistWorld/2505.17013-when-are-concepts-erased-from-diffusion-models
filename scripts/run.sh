@@ -6,7 +6,7 @@ cd /home/user
 export PYTHON_BIN=python3
 export NUM_IMAGES=8
 export CONCEPTS="airliner church"
-export METHODS="uce stereo"
+export METHODS="uce"
 
 bash scripts/method.sh
 bash scripts/evaluate.sh /home/user/outputs/erasure_probes
