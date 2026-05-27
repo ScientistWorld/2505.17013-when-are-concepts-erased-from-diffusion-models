@@ -27,8 +27,6 @@
 #   milestone: core_claim
 #   notes: "Reproduced the core claim. Environment packaged."
 
-action: submit
-gpus: 1
-test: true
-milestone: core_claim
-notes: "Scale the UCE airliner core experiment from 2 to 8 prompts for a more stable standard-vs-noise probe estimate."
+action: done
+milestone: core_claim_plus
+notes: "Reproduced and packaged the UCE airliner core claim on 8 prompts; validation passes and scores.json records the standard-vs-noise probe gap."

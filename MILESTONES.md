@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -21,5 +21,11 @@
 - The noise-based trajectory probe recovered concept evidence: CLIP 26.50, class accuracy 50.0%.
 - The reproduced recovery gap was +5.34 CLIP and +50.0 class-accuracy points, supporting the core claim on the smoke slice.
 
+### [2026-05-27 22:36] - core_claim_plus
+- Job `c9182566-27d` scaled the same faithful UCE `airliner` protocol from 2 prompts to 8 prompts.
+- Standard prompting remained comparatively suppressed: CLIP 21.48, class accuracy 12.5%.
+- The noise-based probe recovered stronger concept evidence: CLIP 27.81, class accuracy 62.5%.
+- The reproduced gap was +6.34 CLIP and +50.0 class-accuracy points; validation passed with `python3 validate.py --compare`.
+
 ## Stop Justification
-- Not stopped.
+- Reproduction packaged at `core_claim_plus`. Higher milestones would require adding more paper concepts/probe families, but the reusable environment now demonstrates the central claim with generated artifacts and scored metrics.

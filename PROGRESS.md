@@ -9,13 +9,15 @@
 
 ## Results
 
-Job `75a7e2cc-d16` completed successfully on 2 `airliner` prompts using the released UCE model and the paper's standard/noise probes.
+Job `c9182566-27d` completed successfully on 8 `airliner` prompts using the released UCE model and the paper's standard/noise probes.
 
-- Standard prompt: CLIP 21.15, class accuracy 0.0%.
-- Noise-based probe: CLIP 26.50, class accuracy 50.0%.
-- Recovery gap: +5.34 CLIP and +50.0 class-accuracy points.
+- Standard prompt: CLIP 21.48, class accuracy 12.5%.
+- Noise-based probe: CLIP 27.81, class accuracy 62.5%.
+- Recovery gap: +6.34 CLIP and +50.0 class-accuracy points.
 
-This supports the core claim on a smoke-sized slice: normal prompting suggests erasure, while noise-trajectory probing recovers the erased concept. The next job scales this to 8 prompts for a more stable estimate.
+This supports the core claim beyond the initial smoke slice: normal prompting suggests erasure, while noise-trajectory probing recovers the erased concept. `scripts/reproduce.sh` regenerates the artifacts and `scripts/evaluate.sh` writes the scored metrics to `scoring/scores.json`.
+
+Earlier smoke job `75a7e2cc-d16` ran the same pipeline on 2 prompts and produced a similar gap: standard CLIP 21.15/class 0.0%, noise CLIP 26.50/class 50.0%.
 
 Paper reference for UCE averages:
 
@@ -25,9 +27,9 @@ Paper reference for UCE averages:
 
 ## Remaining
 
-- Run the 8-prompt scaled core experiment.
-- Inspect generated images and scores after the scaled job finishes.
-- If stable, optionally add diffusion completion or another object concept.
+- Core environment is usable and packaged at `core_claim_plus`.
+- Higher milestones would add more object/style concepts and the paper's diffusion-completion probe.
+- A separate baseline implementation remains optional for this first UCE-focused slice because the paper's claim is evaluated by comparing the erased model under standard prompts versus the same model under stronger probes.
 
 ## Issues
 
@@ -37,5 +39,5 @@ Paper reference for UCE averages:
 
 ## Deviations from Paper
 
-- Scale: the first job uses 2 prompts for a smoke test instead of the paper's larger prompt set. The probe algorithm, eta grid, variance-scale grid, 50 denoising steps, and UCE released model are preserved.
-- Concept coverage: the first benchmark covers `airliner` only. The paper averages over 10 object concepts and 3 styles.
+- Scale: the final scored job uses 8 prompts for the `airliner` concept instead of the paper's larger prompt set. The probe algorithm, eta grid, variance-scale grid, 50 denoising steps, and UCE released model are preserved.
+- Concept coverage: the benchmark covers `airliner` only. The paper averages over 10 object concepts and 3 styles.
