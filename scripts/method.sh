@@ -7,7 +7,7 @@ export TRANSFORMERS_OFFLINE=1
 export HF_HUB_OFFLINE=1
 export TORCH_HOME=/home/user/data/downloads/models/torch
 
-NUM_IMAGES="${NUM_IMAGES:-8}"
+NUM_IMAGES="${NUM_IMAGES:-16}"
 PIPELINE="/home/user/data/downloads/models/DiffusionConceptErasure/uce_airliner"
 PYTHON_BIN="${PYTHON_BIN:-python3}"
 OUTPUT_ROOT="/home/user/outputs/erasure_probes"

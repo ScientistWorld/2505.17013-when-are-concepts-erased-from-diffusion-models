@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
+action: done
 gpus: 1
 test: false
-milestone: core_claim
-notes: "Run the faithful UCE airliner standard-prompt and noise-based trajectory probes on 16 prompts, then evaluate and compare scores."
+milestone: core_claim_plus
+notes: "Expanded UCE airliner standard-prompt and noise-based trajectory reproduction completed on 16 prompts; scores validate the paper's core recovery claim."

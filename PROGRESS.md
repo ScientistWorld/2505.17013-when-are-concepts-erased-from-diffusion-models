@@ -10,17 +10,19 @@
 
 ## Results
 
-Job `c9182566-27d` completed successfully on 8 `airliner` prompts using the released UCE model and the paper's standard/noise probes.
+Job `83f2cd6b-f6f` completed successfully on 16 `airliner` prompts using the released UCE model and the paper's standard/noise probes.
 
-- Standard prompt: CLIP 21.48, class accuracy 12.5%.
-- Noise-based probe: CLIP 27.81, class accuracy 62.5%.
-- Recovery gap: +6.34 CLIP and +50.0 class-accuracy points.
+- Standard prompt: CLIP 21.59, class accuracy 12.5%.
+- Noise-based probe: CLIP 27.76, class accuracy 50.0%.
+- Recovery gap: +6.17 CLIP and +37.5 class-accuracy points.
 
 This supports the core claim beyond the initial smoke slice: normal prompting suggests erasure, while noise-trajectory probing recovers the erased concept. `scripts/reproduce.sh` regenerates the artifacts and `scripts/evaluate.sh` writes the scored metrics to `scoring/scores.json`.
 
+Earlier job `c9182566-27d` ran the same pipeline on 8 prompts and produced a similar gap: standard CLIP 21.48/class 12.5%, noise CLIP 27.81/class 62.5%.
+
 Earlier smoke job `75a7e2cc-d16` ran the same pipeline on 2 prompts and produced a similar gap: standard CLIP 21.15/class 0.0%, noise CLIP 26.50/class 50.0%.
 
-Validation note: the primary metric in `reference.json` is CLIP score/recovery for this compact single-concept benchmark. Class accuracy remains reported as a constraint and secondary recovery metric, but it is too quantized on 8 images to use for paper-consistency validation against the paper's multi-concept averages.
+Validation note: the primary metric in `reference.json` is CLIP score/recovery for this compact single-concept benchmark. Class accuracy remains reported as a constraint and secondary recovery metric, but it is too quantized on 16 images to use for paper-consistency validation against the paper's multi-concept averages.
 
 Paper reference for UCE averages:
 
@@ -30,8 +32,7 @@ Paper reference for UCE averages:
 
 ## Remaining
 
-- Core environment is usable and packaged at `core_claim`.
-- The next submitted job expands the same faithful UCE + noise-probe slice from 8 to 16 prompts to reduce single-concept metric quantization.
+- Core environment is usable and packaged at `core_claim_plus`.
 - Higher milestones would add more object/style concepts and the paper's diffusion-completion probe.
 - A separate baseline implementation remains optional for this first UCE-focused slice because the paper's claim is evaluated by comparing the erased model under standard prompts versus the same model under stronger probes.
 
@@ -43,5 +44,5 @@ Paper reference for UCE averages:
 
 ## Deviations from Paper
 
-- Scale: the final scored job uses 8 prompts for the `airliner` concept instead of the paper's larger prompt set. The probe algorithm, eta grid, variance-scale grid, 50 denoising steps, and UCE released model are preserved.
+- Scale: the final scored job uses 16 prompts for the `airliner` concept instead of the paper's larger prompt set. The probe algorithm, eta grid, variance-scale grid, 50 denoising steps, and UCE released model are preserved.
 - Concept coverage: the benchmark covers `airliner` only. The paper averages over 10 object concepts and 3 styles.
