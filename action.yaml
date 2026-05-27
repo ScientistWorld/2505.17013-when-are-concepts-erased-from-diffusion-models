@@ -1,8 +1,8 @@
-# This iteration runs the train/test evaluation job.
+# Split evaluation completed; signal final design handoff.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
-action: submit
+action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Run evaluate_train.sh and evaluate_test.sh against frozen erasure_probes outputs; populate split score files for inspection."
+notes: "Even/odd artifact split with prompt-paraphrase scoring; 15 train metrics, 15 test metrics; CLIP recovery +4.78 train/+3.63 test, top-5 recovery +37.5/+50.0; top-1 test recovery is coarse at 0.0 on the small slice."
