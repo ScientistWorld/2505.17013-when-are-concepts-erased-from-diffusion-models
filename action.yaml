@@ -5,4 +5,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Even/odd artifact split with prompt-paraphrase scoring; 15 train metrics, 15 test metrics; CLIP recovery +4.78 train/+3.63 test, top-5 recovery +37.5/+50.0; top-1 test recovery is coarse at 0.0 on the small slice."
+notes: "Packager audit: download paths match method/eval scripts, public source HEAD checks pass, and data/downloads keeps only .gitkeep tracked."
