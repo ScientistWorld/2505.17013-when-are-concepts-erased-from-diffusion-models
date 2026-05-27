@@ -2,8 +2,8 @@
 # Once you set action to 'done', STOP immediately.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
-action: done
+action: pending
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "deterministic even/odd artifact split across existing concepts and probes; 3 train experiments, 3 test experiments with matching metrics; scripts written, scores produced later."
+notes: ""
