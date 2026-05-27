@@ -1,0 +1,32 @@
+{
+  "experiments": {
+    "uce_airliner_standard_erasure": {
+      "results": {
+        "uce": {
+          "clip_score": 21.15208625793457,
+          "class_acc": 0.0
+        }
+      }
+    },
+    "uce_airliner_noise_recovery": {
+      "results": {
+        "uce": {
+          "clip_score": 26.49611759185791,
+          "class_acc": 50.0
+        }
+      }
+    },
+    "uce_airliner_probe_gap": {
+      "results": {
+        "uce": {
+          "standard_clip_score": 21.15208625793457,
+          "standard_class_acc": 0.0,
+          "noise_clip_score": 26.49611759185791,
+          "noise_class_acc": 50.0,
+          "clip_recovery_delta": 5.34403133392334,
+          "class_acc_recovery_delta": 50.0
+        }
+      }
+    }
+  }
+}
