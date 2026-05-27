@@ -3,8 +3,13 @@ set -euo pipefail
 
 cd /home/user
 
-OUTPUT_PATH="${1:-/home/user/outputs/erasure_probes}"
+export PYTHON_BIN=python3
+export NUM_IMAGES=8
+export CONCEPTS="airliner church"
+export METHODS="uce stereo"
 
-bash scripts/evaluate_train.sh "$OUTPUT_PATH"
-bash scripts/evaluate_test.sh "$OUTPUT_PATH"
-python3 validate.py --reference-only
+bash scripts/method.sh
+bash scripts/evaluate.sh /home/user/outputs/erasure_probes
+bash scripts/evaluate_train.sh /home/user/outputs/erasure_probes
+bash scripts/evaluate_test.sh /home/user/outputs/erasure_probes
+python3 validate.py --compare

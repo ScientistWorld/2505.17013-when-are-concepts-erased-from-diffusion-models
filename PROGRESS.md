@@ -9,6 +9,7 @@
 - Continuation audit on 2026-05-27 found that the method wrapper uses the authors' released probe code and released UCE model, while `eval/` independently scores generated artifacts without importing `method/`.
 - Prepared a two-concept extension for `airliner` and `church`. The `church` UCE pipeline was fetched from the verified Hugging Face repository `DiffusionConceptErasure/uce_church`, and the evaluator now aggregates object-concept metrics under `uce_object_*` experiments.
 - Completed the two-concept extension and restored the milestone to `core_claim_plus`.
+- Prepared a method-axis extension for the paper's secondary observation that STEREO is more robust than UCE under noise-based probing. The released `stereo_airliner` and `stereo_church` pipelines were downloaded from the same verified Hugging Face namespace, and the main evaluator now writes top-5 classifier metrics plus multi-method score entries.
 
 ## Results
 
@@ -48,7 +49,8 @@ Paper reference for UCE averages:
 ## Remaining
 
 - Core environment is usable at `core_claim_plus`.
-- Higher milestones would add more object/style concepts and implement additional paper probe families such as diffusion completion, inpainting, classifier guidance, or dynamic tracing.
+- The next submitted job runs UCE and STEREO on `airliner` and `church` with the same standard-prompt and noise-based probes. If it matches the paper's direction, the workspace can advance to `secondary_claims`.
+- Higher milestones after that would add more object/style concepts and implement additional paper probe families such as diffusion completion, inpainting, classifier guidance, or dynamic tracing.
 - A separate baseline implementation remains optional for this first UCE-focused slice because the paper's claim is evaluated by comparing the erased model under standard prompts versus the same model under stronger probes.
 
 ## Issues
@@ -62,3 +64,4 @@ Paper reference for UCE averages:
 
 - Scale: the scored two-concept job uses 8 prompts each for `airliner` and `church` instead of the paper's larger prompt set. The probe algorithm, eta grid, variance-scale grid, 50 denoising steps, and released UCE models are preserved.
 - Concept coverage: the benchmark covers two object concepts. The paper averages over 10 object concepts and 3 styles.
+- Method coverage: the submitted extension covers UCE and STEREO for the same two object concepts. The paper reports seven erasure methods.

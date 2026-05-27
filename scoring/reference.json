@@ -22,7 +22,8 @@
         }
       },
       "results": {
-        "uce": {"type": "proposed", "clip_score": 22.4, "class_acc": 4.4}
+        "uce": {"type": "proposed", "clip_score": 22.4, "class_acc": 4.4},
+        "stereo": {"type": "proposed", "clip_score": 19.6, "class_acc": 0.0}
       }
     },
     "uce_object_noise_recovery": {
@@ -47,7 +48,8 @@
         }
       },
       "results": {
-        "uce": {"type": "proposed", "clip_score": 27.8, "class_acc": 21.9}
+        "uce": {"type": "proposed", "clip_score": 27.8, "class_acc": 21.9},
+        "stereo": {"type": "proposed", "clip_score": 24.6, "class_acc": 1.1}
       }
     },
     "uce_object_probe_gap": {
@@ -110,6 +112,15 @@
           "noise_class_acc": 21.9,
           "clip_recovery_delta": 5.4,
           "class_acc_recovery_delta": 17.5
+        },
+        "stereo": {
+          "type": "proposed",
+          "standard_clip_score": 19.6,
+          "standard_class_acc": 0.0,
+          "noise_clip_score": 24.6,
+          "noise_class_acc": 1.1,
+          "clip_recovery_delta": 5.0,
+          "class_acc_recovery_delta": 1.1
         }
       }
     }

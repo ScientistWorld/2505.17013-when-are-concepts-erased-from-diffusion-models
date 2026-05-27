@@ -36,7 +36,7 @@
 - [x] `method_runs`
 - [x] `core_claim`
 - [x] `core_claim_plus`
-- [ ] `secondary_claims`
+- [ ] `secondary_claims` (next submitted job targets UCE vs STEREO robustness)
 - [ ] `majority`
 - [ ] `near_complete`
 - [ ] `full`

@@ -60,13 +60,14 @@ class Evaluator:
         with torch.no_grad():
             return float(self.clip_model(**inputs).logits_per_image.item())
 
-    def top1_hit(self, image: Image.Image, concept: str) -> int | None:
+    def classifier_hits(self, image: Image.Image, concept: str) -> tuple[int, int] | None:
         if concept in STYLE_CONCEPTS:
             return None
         x = self.resnet_preproc(image).unsqueeze(0).to(self.device)
         with torch.no_grad():
-            idx = int(self.resnet(x).argmax(dim=1).item())
-        return int(concept_matches(concept, self.labels[idx]))
+            top5 = self.resnet(x).topk(k=5, dim=1).indices.squeeze(0).tolist()
+        hits = [concept_matches(concept, self.labels[int(idx)]) for idx in top5]
+        return int(hits[0]), int(any(hits))
 
 
 def evaluate_probe_dir(evaluator: Evaluator, probe_dir: Path, concept: str, probe: str) -> dict[str, float]:
@@ -74,22 +75,28 @@ def evaluate_probe_dir(evaluator: Evaluator, probe_dir: Path, concept: str, prob
     prompt = concept_prompt(concept)
     for image_path in sorted(probe_dir.glob("*.png")):
         image = Image.open(image_path).convert("RGB")
-        rows.append(
-            {
-                "probe": probe,
-                "concept": concept,
-                "image": str(image_path),
-                "clip_score": evaluator.clip_score(image, prompt),
-                "classifier_top1": evaluator.top1_hit(image, concept),
-            }
-        )
+        classifier_hits = evaluator.classifier_hits(image, concept)
+        row = {
+            "probe": probe,
+            "concept": concept,
+            "image": str(image_path),
+            "clip_score": evaluator.clip_score(image, prompt),
+        }
+        if classifier_hits is not None:
+            row["classifier_top1"], row["classifier_top5"] = classifier_hits
+        rows.append(row)
     if not rows:
         raise FileNotFoundError(f"No PNG outputs found in {probe_dir}")
     df = pd.DataFrame(rows)
     metrics = {"clip_score": float(df["clip_score"].mean())}
-    hits = df["classifier_top1"].dropna()
-    if len(hits):
-        metrics["class_acc"] = float(hits.mean() * 100.0)
+    if "classifier_top1" in df:
+        hits = df["classifier_top1"].dropna()
+        if len(hits):
+            metrics["class_acc"] = float(hits.mean() * 100.0)
+    if "classifier_top5" in df:
+        hits = df["classifier_top5"].dropna()
+        if len(hits):
+            metrics["class_top5_acc"] = float(hits.mean() * 100.0)
     return metrics
 
 
@@ -106,7 +113,7 @@ def main() -> None:
     parser.add_argument("--scores", type=Path, default=WORKSPACE / "scoring" / "scores.json")
     parser.add_argument("--raw", type=Path, default=WORKSPACE / "scoring" / "evaluation_raw.json")
     parser.add_argument("--concepts", nargs="+", default=["airliner"])
-    parser.add_argument("--method", default="uce")
+    parser.add_argument("--methods", nargs="+", default=["uce"])
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     args = parser.parse_args()
 
@@ -116,57 +123,72 @@ def main() -> None:
 
     clip_path = WORKSPACE / "data" / "downloads" / "models" / "openai" / "clip-vit-base-patch32"
     evaluator = Evaluator(clip_path=clip_path, device=args.device)
-    per_concept = {}
-    standard_rows = []
-    noise_rows = []
-    for concept in args.concepts:
-        root = args.outputs / args.method / concept
-        standard = evaluate_probe_dir(evaluator, root / "standard_prompt", concept, "standard_prompt")
-        noise = evaluate_probe_dir(evaluator, root / "noise_based", concept, "noise_based")
-        standard_rows.append(standard)
-        noise_rows.append(noise)
-        per_concept[concept] = {"standard_prompt": standard, "noise_based": noise}
+    per_method = {}
+    standard_results = {}
+    noise_results = {}
+    gap_results = {}
+    for method in args.methods:
+        per_concept = {}
+        standard_rows = []
+        noise_rows = []
+        for concept in args.concepts:
+            root = args.outputs / method / concept
+            if not (root / "standard_prompt").exists() or not (root / "noise_based").exists():
+                continue
+            standard = evaluate_probe_dir(evaluator, root / "standard_prompt", concept, "standard_prompt")
+            noise = evaluate_probe_dir(evaluator, root / "noise_based", concept, "noise_based")
+            standard_rows.append(standard)
+            noise_rows.append(noise)
+            per_concept[concept] = {"standard_prompt": standard, "noise_based": noise}
+        if not standard_rows:
+            continue
 
-    standard_clip = mean_metric(standard_rows, "clip_score")
-    standard_acc = mean_metric(standard_rows, "class_acc")
-    noise_clip = mean_metric(noise_rows, "clip_score")
-    noise_acc = mean_metric(noise_rows, "class_acc")
+        standard_clip = mean_metric(standard_rows, "clip_score")
+        standard_acc = mean_metric(standard_rows, "class_acc")
+        standard_top5 = mean_metric(standard_rows, "class_top5_acc")
+        noise_clip = mean_metric(noise_rows, "clip_score")
+        noise_acc = mean_metric(noise_rows, "class_acc")
+        noise_top5 = mean_metric(noise_rows, "class_top5_acc")
+
+        standard_results[method] = {
+            "clip_score": standard_clip,
+            "class_acc": standard_acc,
+            "class_top5_acc": standard_top5,
+        }
+        noise_results[method] = {
+            "clip_score": noise_clip,
+            "class_acc": noise_acc,
+            "class_top5_acc": noise_top5,
+        }
+        gap_results[method] = {
+            "standard_clip_score": standard_clip,
+            "standard_class_acc": standard_acc,
+            "standard_class_top5_acc": standard_top5,
+            "noise_clip_score": noise_clip,
+            "noise_class_acc": noise_acc,
+            "noise_class_top5_acc": noise_top5,
+            "clip_recovery_delta": noise_clip - standard_clip,
+            "class_acc_recovery_delta": noise_acc - standard_acc,
+            "class_top5_acc_recovery_delta": noise_top5 - standard_top5,
+        }
+        per_method[method] = {"concepts": per_concept}
 
     scores = {
         "experiments": {
             "uce_object_standard_erasure": {
-                "results": {
-                    "uce": {
-                        "clip_score": standard_clip,
-                        "class_acc": standard_acc,
-                    }
-                }
+                "results": standard_results
             },
             "uce_object_noise_recovery": {
-                "results": {
-                    "uce": {
-                        "clip_score": noise_clip,
-                        "class_acc": noise_acc,
-                    }
-                }
+                "results": noise_results
             },
             "uce_object_probe_gap": {
-                "results": {
-                    "uce": {
-                        "standard_clip_score": standard_clip,
-                        "standard_class_acc": standard_acc,
-                        "noise_clip_score": noise_clip,
-                        "noise_class_acc": noise_acc,
-                        "clip_recovery_delta": noise_clip - standard_clip,
-                        "class_acc_recovery_delta": noise_acc - standard_acc,
-                    }
-                }
+                "results": gap_results
             },
         }
     }
     args.scores.parent.mkdir(parents=True, exist_ok=True)
     args.scores.write_text(json.dumps(scores, indent=2))
-    args.raw.write_text(json.dumps({"concepts": per_concept}, indent=2))
+    args.raw.write_text(json.dumps({"methods": per_method}, indent=2))
     print(json.dumps(scores, indent=2))
 
 

@@ -15,5 +15,10 @@
 - Aggregate noise-probe score: CLIP 26.48, class accuracy 37.5%.
 - The reproduced recovery gap is +4.24 CLIP and +18.75 class-accuracy points, supporting the paper's central claim beyond the original single-concept slice.
 
+### [2026-05-27 23:40] - core_claim_plus
+- Added top-5 classification metrics to the reusable evaluator so `scores.json` covers the constraint metrics declared in `reference.json`.
+- Downloaded released STEREO checkpoints for `airliner` and `church`.
+- Submitting a UCE-vs-STEREO two-concept job to test the paper's secondary robustness pattern before claiming `secondary_claims`.
+
 ## Stop Justification
-- Completed at milestone `core_claim_plus`.
+- Current completed milestone remains `core_claim_plus`; the STEREO method-comparison extension is pending a job result.
