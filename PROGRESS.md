@@ -29,7 +29,8 @@ Paper reference for UCE averages:
 
 ## Remaining
 
-- Core environment is usable and packaged at `core_claim_plus`.
+- Core environment is usable and packaged at `core_claim`.
+- The next submitted job expands the same faithful UCE + noise-probe slice from 8 to 16 prompts to reduce single-concept metric quantization.
 - Higher milestones would add more object/style concepts and the paper's diffusion-completion probe.
 - A separate baseline implementation remains optional for this first UCE-focused slice because the paper's claim is evaluated by comparing the erased model under standard prompts versus the same model under stronger probes.
 
