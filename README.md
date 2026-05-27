@@ -106,7 +106,7 @@ The core experiment is `uce_airliner_probe_gap`. Its primary metric is `clip_rec
 
 # Reproduction Milestones
 
-**Current: core_claim_plus**
+**Current: core_claim**
 
 ## Stop Justification
-- Completed at milestone `core_claim_plus`.
+- Completed at milestone `core_claim`.
