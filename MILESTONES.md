@@ -21,4 +21,4 @@
 - Submitting a UCE-vs-STEREO two-concept job to test the paper's secondary robustness pattern before claiming `secondary_claims`.
 
 ## Stop Justification
-- Completed at milestone `core_claim_plus`.
+- Not stopping yet. Current completed milestone is `core_claim_plus`; the next job targets `secondary_claims` by scoring the paper's UCE-vs-STEREO robustness pattern.

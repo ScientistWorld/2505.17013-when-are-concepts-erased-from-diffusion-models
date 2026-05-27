@@ -1,5 +1,5 @@
-action: done
-gpus: 0
+action: submit
+gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Final verification passed after method-agnostic scoring cleanup; compact two-concept gym is ready."
+notes: "Run the prepared two-concept UCE-vs-STEREO standard/noise probe comparison and validate scores for a possible secondary_claims advance."
