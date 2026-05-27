@@ -82,6 +82,7 @@ shared/
 .git-credentials
 .env
 .envrc
+.git-shims/
 .claude/
 .codex/
 

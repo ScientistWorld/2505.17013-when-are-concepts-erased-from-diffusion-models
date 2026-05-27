@@ -1,14 +1,19 @@
 #!/bin/bash
-# Run the paper's proposed method.
-#
-# This script trains/runs the paper's method using code in method/.
-#
-# Usage:
-#   bash scripts/method.sh
-
-set -e
+set -euo pipefail
 
 cd /home/user
 
-# TODO: run the paper's method
-# TODO: call scripts/evaluate.sh to score
+export TRANSFORMERS_OFFLINE=1
+export HF_HUB_OFFLINE=1
+export TORCH_HOME=/home/user/data/downloads/models/torch
+
+NUM_IMAGES="${NUM_IMAGES:-4}"
+PIPELINE="/home/user/data/downloads/models/DiffusionConceptErasure/uce_airliner"
+
+python method/run_uce_core.py \
+  --concept airliner \
+  --method-name uce \
+  --pipeline-path "$PIPELINE" \
+  --output-root /home/user/outputs/erasure_probes \
+  --num-images "$NUM_IMAGES" \
+  --probes standard_prompt noise_based

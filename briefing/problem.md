@@ -1,17 +1,10 @@
-# Problem Definition
+# Problem
 
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
+Concept erasure methods modify a text-to-image diffusion model so that a target concept is not generated when requested directly. The scientific question is whether that concept has actually been removed from the model or whether standard prompting only hides recoverable residual knowledge.
 
-Do NOT describe the paper's method or solution here — only the problem itself. Think about if a future scientist agent try to solve this problem from scratch without knowing what approach the paper took. If you leak the solution, you compromise the benchmark.
+This benchmark evaluates a target-erased diffusion model by reading generated image artifacts from fixed probing procedures. A method succeeds at the paper's core problem when it demonstrates both:
 
-## Research Question
+- suppression of the target object under ordinary prompts such as `a picture of an airliner`;
+- recovery of the same target object under an independent probe that changes the sampling trajectory rather than changing the text prompt.
 
-<!-- What problem or challenge does this paper tackle? What gap in existing work does it address? -->
-
-## Why It Matters
-
-<!-- Why is this problem important? What would a good solution enable? Make it short -->
-
-## Success Criteria
-
-<!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
+The initial benchmark concept is `airliner`, one of the paper's ImageNet object concepts. Future work may add the remaining object and style concepts while keeping the same artifact layout.

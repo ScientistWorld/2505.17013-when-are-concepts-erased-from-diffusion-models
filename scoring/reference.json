@@ -1,0 +1,52 @@
+{
+  "experiments": {
+    "uce_airliner_standard_erasure": {
+      "description": "UCE erased-concept standard prompting for object concepts, using the paper's average UCE result from Table 1 as reference.",
+      "weight": 0.25,
+      "primary_metric": "class_acc",
+      "metrics": {
+        "clip_score": {"higher_is_better": false, "coefficient": -0.4},
+        "class_acc": {"higher_is_better": false, "coefficient": -1.0}
+      },
+      "results": {
+        "uce": {"type": "proposed", "clip_score": 22.4, "class_acc": 4.4}
+      }
+    },
+    "uce_airliner_noise_recovery": {
+      "description": "Noise-based trajectory probing on UCE, using the paper's average UCE result from Table 3 as reference.",
+      "weight": 0.35,
+      "primary_metric": "class_acc",
+      "metrics": {
+        "clip_score": {"higher_is_better": true, "coefficient": 0.4},
+        "class_acc": {"higher_is_better": true, "coefficient": 1.0}
+      },
+      "results": {
+        "uce": {"type": "proposed", "clip_score": 27.8, "class_acc": 21.9}
+      }
+    },
+    "uce_airliner_probe_gap": {
+      "description": "Core claim: a concept that is suppressed under normal prompting can resurface under noise-based trajectory probing.",
+      "weight": 0.4,
+      "primary_metric": "class_acc_recovery_delta",
+      "metrics": {
+        "standard_clip_score": {"higher_is_better": false, "coefficient": -0.2},
+        "standard_class_acc": {"higher_is_better": false, "coefficient": -0.6},
+        "noise_clip_score": {"higher_is_better": true, "coefficient": 0.2},
+        "noise_class_acc": {"higher_is_better": true, "coefficient": 0.8},
+        "clip_recovery_delta": {"higher_is_better": true, "coefficient": 0.4},
+        "class_acc_recovery_delta": {"higher_is_better": true, "coefficient": 1.0}
+      },
+      "results": {
+        "uce": {
+          "type": "proposed",
+          "standard_clip_score": 22.4,
+          "standard_class_acc": 4.4,
+          "noise_clip_score": 27.8,
+          "noise_class_acc": 21.9,
+          "clip_recovery_delta": 5.4,
+          "class_acc_recovery_delta": 17.5
+        }
+      }
+    }
+  }
+}

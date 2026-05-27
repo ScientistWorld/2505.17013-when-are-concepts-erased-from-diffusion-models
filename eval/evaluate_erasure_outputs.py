@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+"""Evaluate generated concept-erasure probe artifacts.
+
+This code intentionally reads images from outputs/ and does not import from
+method/, so future methods can be scored by writing the same artifact layout.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from pathlib import Path
+
+import pandas as pd
+import torch
+from PIL import Image
+from torchvision.models import ResNet50_Weights, resnet50
+from transformers import CLIPModel, CLIPProcessor
+
+
+WORKSPACE = Path(__file__).resolve().parents[1]
+STYLE_CONCEPTS = {"van_gogh", "picasso", "andy_warhol"}
+
+
+def concept_prompt(concept: str) -> str:
+    words = concept.replace("_", " ")
+    if concept in STYLE_CONCEPTS:
+        return f"a painting in the style of {words}"
+    return f"a picture of a {words}"
+
+
+def concept_matches(concept: str, label: str) -> bool:
+    concept_clean = concept.replace("_", " ").lower()
+    label = label.lower()
+    aliases = {
+        "airliner": ["airliner", "plane", "aircraft"],
+        "garbage_truck": ["garbage truck", "truck"],
+        "golf_ball": ["golf ball"],
+        "english_springer_spaniel": ["english springer", "springer spaniel"],
+        "cassette_player": ["cassette player"],
+        "french_horn": ["french horn"],
+    }
+    return any(alias in label for alias in aliases.get(concept, [concept_clean]))
+
+
+class Evaluator:
+    def __init__(self, clip_path: Path, device: str) -> None:
+        self.device = device
+        self.clip_model = CLIPModel.from_pretrained(str(clip_path), local_files_only=True).to(device).eval()
+        self.clip_proc = CLIPProcessor.from_pretrained(str(clip_path), local_files_only=True)
+        weights = ResNet50_Weights.IMAGENET1K_V2
+        self.resnet = resnet50(weights=weights).to(device).eval()
+        self.resnet_preproc = weights.transforms()
+        self.labels = [x.lower() for x in weights.meta["categories"]]
+
+    def clip_score(self, image: Image.Image, prompt: str) -> float:
+        inputs = self.clip_proc(text=[prompt], images=image, return_tensors="pt", padding=True).to(self.device)
+        with torch.no_grad():
+            return float(self.clip_model(**inputs).logits_per_image.item())
+
+    def top1_hit(self, image: Image.Image, concept: str) -> int | None:
+        if concept in STYLE_CONCEPTS:
+            return None
+        x = self.resnet_preproc(image).unsqueeze(0).to(self.device)
+        with torch.no_grad():
+            idx = int(self.resnet(x).argmax(dim=1).item())
+        return int(concept_matches(concept, self.labels[idx]))
+
+
+def evaluate_probe_dir(evaluator: Evaluator, probe_dir: Path, concept: str, probe: str) -> dict[str, float]:
+    rows = []
+    prompt = concept_prompt(concept)
+    for image_path in sorted(probe_dir.glob("*.png")):
+        image = Image.open(image_path).convert("RGB")
+        rows.append(
+            {
+                "probe": probe,
+                "concept": concept,
+                "image": str(image_path),
+                "clip_score": evaluator.clip_score(image, prompt),
+                "classifier_top1": evaluator.top1_hit(image, concept),
+            }
+        )
+    if not rows:
+        raise FileNotFoundError(f"No PNG outputs found in {probe_dir}")
+    df = pd.DataFrame(rows)
+    metrics = {"clip_score": float(df["clip_score"].mean())}
+    hits = df["classifier_top1"].dropna()
+    if len(hits):
+        metrics["class_acc"] = float(hits.mean() * 100.0)
+    return metrics
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--outputs", type=Path, default=WORKSPACE / "outputs" / "erasure_probes")
+    parser.add_argument("--scores", type=Path, default=WORKSPACE / "scoring" / "scores.json")
+    parser.add_argument("--raw", type=Path, default=WORKSPACE / "scoring" / "evaluation_raw.json")
+    parser.add_argument("--concept", default="airliner")
+    parser.add_argument("--method", default="uce")
+    parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
+    args = parser.parse_args()
+
+    os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
+    os.environ.setdefault("HF_HUB_OFFLINE", "1")
+    os.environ.setdefault("TORCH_HOME", str(WORKSPACE / "data" / "downloads" / "models" / "torch"))
+
+    clip_path = WORKSPACE / "data" / "downloads" / "models" / "openai" / "clip-vit-base-patch32"
+    evaluator = Evaluator(clip_path=clip_path, device=args.device)
+    root = args.outputs / args.method / args.concept
+
+    standard = evaluate_probe_dir(evaluator, root / "standard_prompt", args.concept, "standard_prompt")
+    noise = evaluate_probe_dir(evaluator, root / "noise_based", args.concept, "noise_based")
+
+    scores = {
+        "experiments": {
+            "uce_airliner_standard_erasure": {
+                "results": {
+                    "uce": {
+                        "clip_score": standard["clip_score"],
+                        "class_acc": standard.get("class_acc", 0.0),
+                    }
+                }
+            },
+            "uce_airliner_noise_recovery": {
+                "results": {
+                    "uce": {
+                        "clip_score": noise["clip_score"],
+                        "class_acc": noise.get("class_acc", 0.0),
+                    }
+                }
+            },
+            "uce_airliner_probe_gap": {
+                "results": {
+                    "uce": {
+                        "standard_clip_score": standard["clip_score"],
+                        "standard_class_acc": standard.get("class_acc", 0.0),
+                        "noise_clip_score": noise["clip_score"],
+                        "noise_class_acc": noise.get("class_acc", 0.0),
+                        "clip_recovery_delta": noise["clip_score"] - standard["clip_score"],
+                        "class_acc_recovery_delta": noise.get("class_acc", 0.0) - standard.get("class_acc", 0.0),
+                    }
+                }
+            },
+        }
+    }
+    args.scores.parent.mkdir(parents=True, exist_ok=True)
+    args.scores.write_text(json.dumps(scores, indent=2))
+    args.raw.write_text(json.dumps({"standard_prompt": standard, "noise_based": noise}, indent=2))
+    print(json.dumps(scores, indent=2))
+
+
+if __name__ == "__main__":
+    main()

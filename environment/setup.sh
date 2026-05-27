@@ -16,4 +16,17 @@
 
 set -e
 
-# uv pip install --system <packages>
+uv pip install --system \
+  torch==2.9.1 \
+  torchvision==0.24.1 \
+  diffusers==0.35.2 \
+  transformers==4.57.1 \
+  accelerate==1.11.0 \
+  safetensors==0.6.2 \
+  huggingface-hub==0.36.0 \
+  datasets==4.4.1 \
+  scikit-learn==1.7.2 \
+  pandas==2.3.3 \
+  pillow==12.0.0 \
+  pyyaml==6.0.3 \
+  tqdm==4.67.1

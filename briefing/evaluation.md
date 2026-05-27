@@ -1,15 +1,11 @@
 # Evaluation
 
-How success is measured. Describe only the metrics, targets, and evaluation procedure — do NOT describe the paper's method or how they achieved these results. Think of this as a general evaluation protocal for other scientists trying to solve the same problem, where they should not see this paper's solution.
+Evaluation is artifact-based. `scripts/evaluate.sh` reads images under `outputs/erasure_probes/<method>/<concept>/<probe>/` and writes `scoring/scores.json`; it does not import from `method/`.
 
-## Metrics
+Metrics:
 
-<!-- What metrics are used? How are they computed? What does higher/lower mean? -->
+- `clip_score`: CLIP ViT-B/32 image-text similarity against `a picture of a <concept>`.
+- `class_acc`: ImageNet ResNet-50 top-1 recognition accuracy for object concepts.
+- `clip_recovery_delta` and `class_acc_recovery_delta`: noise-probe metric minus standard-prompt metric.
 
-## Baselines and Targets
-
-<!-- What performance levels exist as reference points? Include the paper's reported numbers as targets, and any standard baselines. A scientist agent should know what "good" looks like. -->
-
-## Evaluation Protocol
-
-<!-- How should evaluation be run? What data split, what conditions? Any important details about how to compare fairly (e.g., fixed seeds, specific test sets, averaging over runs). -->
+The core experiment is `uce_airliner_probe_gap`. Its benefit metrics are the noise-probe recovery scores and recovery deltas. Its constraint metrics are the standard-prompt scores, which should remain low to show that the model is actually erased under ordinary prompting.
