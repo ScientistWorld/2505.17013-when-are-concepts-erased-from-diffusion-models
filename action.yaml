@@ -2,8 +2,8 @@
 # Once you set action to 'done', STOP immediately.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
-action: pending
+action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: ""
+notes: "Improvements: added prompt-paraphrase CLIP scoring, top-5 classifier triangulation, required metric descriptions, and artifact-based test method enumeration. Notes: same default concepts remain due available method artifacts; runner should watch small-slice saturation."
