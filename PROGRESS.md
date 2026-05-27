@@ -9,7 +9,7 @@
 
 ## Results
 
-No compute job results yet. The first submitted job will run 2 prompts through standard prompting and the full 24-variant noise-based probe, then write `scoring/scores.json`.
+First GPU smoke job (`c87376b8-686`) failed before method execution with exit code 127 because the CUDA container exposed `python3` but not `python`. No images or scores were produced. The scripts now use `PYTHON_BIN`, defaulting to `python3`, and the container definition installs `python-is-python3` for compatibility.
 
 Paper reference for UCE averages:
 
@@ -19,7 +19,7 @@ Paper reference for UCE averages:
 
 ## Remaining
 
-- Run the first GPU smoke job.
+- Rerun the first GPU smoke job.
 - Inspect generated images and scores after the job finishes.
 - If the smoke job succeeds, scale to more prompts and optionally add diffusion completion.
 
@@ -27,6 +27,7 @@ Paper reference for UCE averages:
 
 - `/home/user/shared/models` is read-only in this session, so required model artifacts were downloaded to workspace-local `data/downloads/` instead of shared storage.
 - The released probe code ranked noise variants with ResNet in one path; this wrapper selects by CLIP for the noise probe to match Appendix D.3.
+- Job `c87376b8-686` exposed a container command-name issue (`python` missing); fixed by using `python3` in scripts and installing the `python` shim in the container.
 
 ## Deviations from Paper
 

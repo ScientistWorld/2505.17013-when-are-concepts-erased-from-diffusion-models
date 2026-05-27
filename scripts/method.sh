@@ -9,8 +9,9 @@ export TORCH_HOME=/home/user/data/downloads/models/torch
 
 NUM_IMAGES="${NUM_IMAGES:-4}"
 PIPELINE="/home/user/data/downloads/models/DiffusionConceptErasure/uce_airliner"
+PYTHON_BIN="${PYTHON_BIN:-python3}"
 
-python method/run_uce_core.py \
+"$PYTHON_BIN" method/run_uce_core.py \
   --concept airliner \
   --method-name uce \
   --pipeline-path "$PIPELINE" \
