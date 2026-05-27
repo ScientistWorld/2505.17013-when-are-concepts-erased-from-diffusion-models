@@ -28,4 +28,4 @@
 - The reproduced gap was +6.34 CLIP and +50.0 class-accuracy points; validation passed with `python3 validate.py --compare`.
 
 ## Stop Justification
-- Reproduction packaged at `core_claim_plus`. Higher milestones would require adding more paper concepts/probe families, but the reusable environment now demonstrates the central claim with generated artifacts and scored metrics.
+- Completed at milestone `core_claim_plus`.
