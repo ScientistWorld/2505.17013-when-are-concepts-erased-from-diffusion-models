@@ -1,9 +1,8 @@
-# This iteration writes files only — do NOT submit compute jobs.
-# Once you set action to 'done', STOP immediately.
+# This iteration runs the train/test evaluation job.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
-action: done
+action: submit
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Improvements: added prompt-paraphrase CLIP scoring, top-5 classifier triangulation, required metric descriptions, and artifact-based test method enumeration. Notes: same default concepts remain due available method artifacts; runner should watch small-slice saturation."
+notes: "Run evaluate_train.sh and evaluate_test.sh against frozen erasure_probes outputs; populate split score files for inspection."

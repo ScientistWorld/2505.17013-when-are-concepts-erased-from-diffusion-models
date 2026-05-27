@@ -3,12 +3,8 @@ set -euo pipefail
 
 cd /home/user
 
-PYTHON_BIN="${PYTHON_BIN:-python3}"
+OUTPUT_PATH="${1:-/home/user/outputs/erasure_probes}"
 
-"$PYTHON_BIN" - <<'PY'
-import torch
-print("torch", torch.__version__, "cuda", torch.cuda.is_available())
-PY
-
-NUM_IMAGES="${NUM_IMAGES:-8}" CONCEPTS="${CONCEPTS:-airliner church}" bash scripts/reproduce.sh
-"$PYTHON_BIN" validate.py --compare
+bash scripts/evaluate_train.sh "$OUTPUT_PATH"
+bash scripts/evaluate_test.sh "$OUTPUT_PATH"
+python3 validate.py --reference-only
