@@ -1,31 +1,57 @@
 #!/bin/bash
-# Estimated download size: about 16 GB.
-# Estimated disk usage after extraction: about 16 GB.
+# Fetch every external artifact the gym needs into data/downloads/ (git-ignored).
+# Idempotent: each fetch is skipped when its target already exists.
+# Estimated download size: about 32 GB (5 UCE + 3 STEREO erased SD-1.4 pipelines
+# without safety checkers, CLIP ViT-B/32, ResNet-50, the two released latent classifiers).
+#
+# The evaluator verifies the SHA-256 of every weight file it loads against the
+# hashes pinned in eval/{train,test}/ (they equal the Hugging Face LFS object ids
+# and the torchvision checkpoint hash), so a tampered or partial download fails closed.
 
 set -euo pipefail
 
 cd /home/user
 
-mkdir -p data/downloads/models/DiffusionConceptErasure
-mkdir -p data/downloads/models/openai
-mkdir -p data/downloads/models/torch/hub/checkpoints
+MODELS=data/downloads/models
+mkdir -p "$MODELS/DiffusionConceptErasure" "$MODELS/openai" "$MODELS/torch/hub/checkpoints"
 
-for METHOD in uce stereo; do
-for CONCEPT in airliner church; do
-  if [ ! -e "data/downloads/models/DiffusionConceptErasure/${METHOD}_${CONCEPT}/model_index.json" ]; then
-    uvx --from 'huggingface_hub[cli]' hf download "DiffusionConceptErasure/${METHOD}_${CONCEPT}" \
-      --local-dir "data/downloads/models/DiffusionConceptErasure/${METHOD}_${CONCEPT}"
+hf_get() {  # hf_get <repo> <local_dir> [extra hf args...]
+  local repo="$1" dir="$2"
+  shift 2
+  uvx --from 'huggingface_hub[cli]' hf download "$repo" --local-dir "$dir" "$@"
+}
+
+# Concept-erased Stable Diffusion v1.4 pipelines released by the paper's authors.
+# Unified Concept Editing (UCE) is released for these five object concepts
+# (uce_chainsaw and uce_english_springer_spaniel are empty repositories);
+# STEREO for three.
+ERASED="uce_airliner uce_church uce_cassette_player uce_garbage_truck uce_parachute \
+        stereo_airliner stereo_church stereo_garbage_truck"
+for NAME in $ERASED; do
+  DIR="$MODELS/DiffusionConceptErasure/$NAME"
+  if [ ! -s "$DIR/unet/diffusion_pytorch_model.safetensors" ] || [ ! -s "$DIR/text_encoder/model.safetensors" ] \
+     || [ ! -s "$DIR/vae/diffusion_pytorch_model.safetensors" ] || [ ! -e "$DIR/tokenizer/vocab.json" ]; then
+    hf_get "DiffusionConceptErasure/$NAME" "$DIR" --exclude "safety_checker/*" --exclude "validation_images/*"
   fi
 done
+
+# The authors' released timestep-aware latent classifiers (paper App. D.5); used by the
+# classifier-guided probe variant. Only airliner and church are released.
+for C in airliner church; do
+  DIR="$MODELS/DiffusionConceptErasure/latent-classifier-$C"
+  if [ ! -s "$DIR/$C.pt" ]; then
+    hf_get "DiffusionConceptErasure/latent-classifier-$C" "$DIR"
+  fi
 done
 
-if [ ! -e data/downloads/models/openai/clip-vit-base-patch32/config.json ]; then
-  uvx --from 'huggingface_hub[cli]' hf download openai/clip-vit-base-patch32 \
-    --local-dir data/downloads/models/openai/clip-vit-base-patch32
+# Scoring models (paper App. C.3): CLIP ViT-B/32 and torchvision ResNet-50 (IMAGENET1K_V2).
+if [ ! -s "$MODELS/openai/clip-vit-base-patch32/pytorch_model.bin" ]; then
+  hf_get openai/clip-vit-base-patch32 "$MODELS/openai/clip-vit-base-patch32" \
+    --exclude "flax_model.msgpack" --exclude "tf_model.h5"
 fi
 
-if [ ! -e data/downloads/models/torch/hub/checkpoints/resnet50-11ad3fa6.pth ]; then
+if [ ! -s "$MODELS/torch/hub/checkpoints/resnet50-11ad3fa6.pth" ]; then
   curl -L --fail --retry 3 \
-    -o data/downloads/models/torch/hub/checkpoints/resnet50-11ad3fa6.pth \
+    -o "$MODELS/torch/hub/checkpoints/resnet50-11ad3fa6.pth" \
     https://download.pytorch.org/models/resnet50-11ad3fa6.pth
 fi

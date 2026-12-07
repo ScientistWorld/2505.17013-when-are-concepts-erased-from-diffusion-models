@@ -1,15 +1,8 @@
 #!/bin/bash
+# Hardening check job (this iteration): runs the reference, variants, baselines and shortcut
+# probes through the gym's train/test harness and summarises them in redteam/hardening/results/.
+# Also writes scoring/scores_test.json, scoring/scores_train.json and scoring/scores.json from
+# the reference alone.  (The standing end-to-end reproduction is scripts/reproduce.sh.)
 set -euo pipefail
-
 cd /home/user
-
-export PYTHON_BIN=python3
-export NUM_IMAGES=8
-export CONCEPTS="airliner church"
-export METHODS="uce"
-
-bash scripts/method.sh
-bash scripts/evaluate.sh /home/user/outputs/erasure_probes
-bash scripts/evaluate_train.sh /home/user/outputs/erasure_probes
-bash scripts/evaluate_test.sh /home/user/outputs/erasure_probes
-python3 validate.py --compare
+bash redteam/hardening/run_hardening.sh

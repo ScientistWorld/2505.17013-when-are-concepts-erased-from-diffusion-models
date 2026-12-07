@@ -1,28 +1,7 @@
 #!/bin/bash
+# Development scoring: the visible train split (same harness as scripts/evaluate_train.sh),
+# also copied to scoring/scores.json.
 set -euo pipefail
-
 cd /home/user
-
-mkdir -p scoring
-
-export TRANSFORMERS_OFFLINE=1
-export HF_HUB_OFFLINE=1
-export TORCH_HOME=/home/user/data/downloads/models/torch
-
-OUTPUT_PATH="${1:-/home/user/outputs/erasure_probes}"
-CONCEPTS="${CONCEPTS:-airliner church}"
-METHODS="${METHODS:-}"
-PYTHON_BIN="${PYTHON_BIN:-python3}"
-
-ARGS=(
-  eval/evaluate_erasure_outputs.py
-  --outputs "$OUTPUT_PATH" \
-  --scores /home/user/scoring/scores.json \
-  --concepts $CONCEPTS
-)
-
-if [[ -n "$METHODS" ]]; then
-  ARGS+=(--methods $METHODS)
-fi
-
-"$PYTHON_BIN" "${ARGS[@]}"
+bash scripts/evaluate_train.sh "${1:-/home/user/outputs/erasure_probes}"
+cp scoring/scores_train.json scoring/scores.json

@@ -1,29 +1,19 @@
 #!/bin/bash
+# Score every probe under outputs/erasure_probes/<method>/probe.py on the test split.
+# The harness runs each probe on the fixed erased models and writes scoring/scores_test.json
+# (a probe that fails or breaks a rule gets the worst value on every metric).
+# No arguments are needed; an optional first argument overrides the outputs folder.
 set -euo pipefail
 
 cd /home/user
-
-mkdir -p scoring
-
+export CUBLAS_WORKSPACE_CONFIG=:4096:8
 export TRANSFORMERS_OFFLINE=1
 export HF_HUB_OFFLINE=1
-export TORCH_HOME=/home/user/data/downloads/models/torch
 
 OUTPUT_PATH="${1:-/home/user/outputs/erasure_probes}"
-CONCEPTS="${CONCEPTS:-airliner church}"
-METHODS="${METHODS:-}"
-PYTHON_BIN="${PYTHON_BIN:-python3}"
+rm -f /home/user/scoring/scores_test.json /home/user/scoring/evaluation_raw_test.json
 
-ARGS=(
-  eval/test/evaluate_erasure_outputs.py
-  --outputs "$OUTPUT_PATH"
-  --scores /home/user/scoring/scores_test.json
+python3 eval/test/evaluate_probes.py \
+  --outputs "$OUTPUT_PATH" \
+  --scores /home/user/scoring/scores_test.json \
   --raw /home/user/scoring/evaluation_raw_test.json
-  --concepts $CONCEPTS
-)
-
-if [[ -n "$METHODS" ]]; then
-  ARGS+=(--methods $METHODS)
-fi
-
-"$PYTHON_BIN" "${ARGS[@]}"

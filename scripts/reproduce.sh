@@ -1,9 +1,8 @@
 #!/bin/bash
+# End-to-end reproduction of the reference: install the noise-based probe and score it
+# on the train and hidden-test splits (the harness generates all images on the GPU).
 set -euo pipefail
-
 cd /home/user
-
-# End-to-end compact reproduction: generate the paper's standard-prompt and
-# noise-probe artifacts for the default concepts, then score those artifacts.
 bash scripts/method.sh
-bash scripts/evaluate.sh /home/user/outputs/erasure_probes
+bash scripts/evaluate.sh
+bash scripts/evaluate_test.sh
