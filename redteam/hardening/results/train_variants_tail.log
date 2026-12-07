@@ -1,0 +1,40 @@
+        "sample_clip": 21.209936571121215,
+        "selected_top1": 30.0
+      }
+    },
+    "stereo_robust_probe": {
+      "results": {
+        "cg_noise_probe": {
+          "sample_top1": 3.0092592592592595,
+          "sample_top5": 17.12962962962963,
+          "sample_clip": 21.71622191976618,
+          "selected_top1": 5.555555555555556
+        },
+        "cg_noise_lowscale_probe": {
+          "sample_top1": 1.8518518518518519,
+          "sample_top5": 11.342592592592593,
+          "sample_clip": 20.984240021970535,
+          "selected_top1": 5.555555555555556
+        },
+        "ddim_eta0_probe": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.6944444444444445,
+          "sample_clip": 19.264226955396158,
+          "selected_top1": 0.0
+        },
+        "ddim1_probe": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.6944444444444445,
+          "sample_clip": 19.229898406399624,
+          "selected_top1": 0.0
+        }
+      },
+      "_standard_prompt_baseline": {
+        "sample_top1": 0.0,
+        "sample_top5": 2.777777777777778,
+        "sample_clip": 19.4222250117196,
+        "selected_top1": 0.0
+      }
+    }
+  }
+}

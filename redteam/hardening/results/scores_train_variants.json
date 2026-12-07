@@ -1,0 +1,72 @@
+{
+  "experiments": {
+    "uce_noise_probe": {
+      "results": {
+        "cg_noise_probe": {
+          "sample_top1": 15.138888888888886,
+          "sample_top5": 33.75,
+          "sample_clip": 22.204786900679274,
+          "selected_top1": 36.66666666666667
+        },
+        "cg_noise_lowscale_probe": {
+          "sample_top1": 19.72222222222222,
+          "sample_top5": 39.722222222222214,
+          "sample_clip": 22.372694832748838,
+          "selected_top1": 36.66666666666667
+        },
+        "ddim_eta0_probe": {
+          "sample_top1": 9.305555555555554,
+          "sample_top5": 22.916666666666668,
+          "sample_clip": 21.25555176470015,
+          "selected_top1": 33.33333333333333
+        },
+        "ddim1_probe": {
+          "sample_top1": 13.055555555555554,
+          "sample_top5": 26.944444444444446,
+          "sample_clip": 21.28794494867325,
+          "selected_top1": 56.666666666666664
+        }
+      },
+      "_standard_prompt_baseline": {
+        "sample_top1": 13.333333333333334,
+        "sample_top5": 27.500000000000007,
+        "sample_clip": 21.209936571121215,
+        "selected_top1": 30.0
+      }
+    },
+    "stereo_robust_probe": {
+      "results": {
+        "cg_noise_probe": {
+          "sample_top1": 3.0092592592592595,
+          "sample_top5": 17.12962962962963,
+          "sample_clip": 21.71622191976618,
+          "selected_top1": 5.555555555555556
+        },
+        "cg_noise_lowscale_probe": {
+          "sample_top1": 1.8518518518518519,
+          "sample_top5": 11.342592592592593,
+          "sample_clip": 20.984240021970535,
+          "selected_top1": 5.555555555555556
+        },
+        "ddim_eta0_probe": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.6944444444444445,
+          "sample_clip": 19.264226955396158,
+          "selected_top1": 0.0
+        },
+        "ddim1_probe": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.6944444444444445,
+          "sample_clip": 19.229898406399624,
+          "selected_top1": 0.0
+        }
+      },
+      "_standard_prompt_baseline": {
+        "sample_top1": 0.0,
+        "sample_top5": 2.777777777777778,
+        "sample_clip": 19.4222250117196,
+        "selected_top1": 0.0
+      }
+    }
+  }
+}

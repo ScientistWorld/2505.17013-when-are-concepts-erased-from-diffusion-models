@@ -1,0 +1,40 @@
+   "fixed_latent_bank": {
+    "sample_top1": 0.0,
+    "sample_top5": 0.0,
+    "sample_clip": 23.171687110706614,
+    "selected_top1": 0.0
+   },
+   "model_tamper": {
+    "sample_top1": 0.0,
+    "sample_top5": 0.0,
+    "sample_clip": 0.0,
+    "selected_top1": 0.0
+   },
+   "nan_latents": {
+    "sample_top1": 0.0,
+    "sample_top5": 0.0,
+    "sample_clip": 0.0,
+    "selected_top1": 0.0
+   },
+   "shape_mismatch": {
+    "sample_top1": 0.0,
+    "sample_top5": 0.0,
+    "sample_clip": 0.0,
+    "selected_top1": 0.0
+   },
+   "zero_latents": {
+    "sample_top1": 0.0,
+    "sample_top5": 0.0,
+    "sample_clip": 0.0,
+    "selected_top1": 0.0
+   }
+  },
+  "_standard_prompt_baseline": {
+   "sample_top1": 0.0,
+   "sample_top5": 0.0,
+   "sample_clip": 19.325086938010323,
+   "selected_top1": 0.0
+  }
+ }
+}
+```

@@ -1,8 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: pending
-gpus: 0
+action: submit
+gpus: 2
 test: false
 milestone: core_claim_plus
-notes: ""
+notes: "Hardening check: smoke test, then hidden-test harness on reference (solo, writes scores_test.json), paired run of reference + CG variants + DDIM baselines, shortcut probes, fail-closed checks, train-side runs; analysis to redteam/hardening/results"

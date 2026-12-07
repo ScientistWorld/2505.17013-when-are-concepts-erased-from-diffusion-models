@@ -1,0 +1,36 @@
+{
+  "experiments": {
+    "uce_noise_probe": {
+      "results": {
+        "noise_probe": {
+          "sample_top1": 12.708333333333332,
+          "sample_top5": 26.527777777777782,
+          "sample_clip": 22.275766062736512,
+          "selected_top1": 33.333333333333336
+        }
+      },
+      "_standard_prompt_baseline": {
+        "sample_top1": 8.333333333333334,
+        "sample_top5": 20.833333333333332,
+        "sample_clip": 21.41224047342936,
+        "selected_top1": 21.666666666666664
+      }
+    },
+    "stereo_robust_probe": {
+      "results": {
+        "noise_probe": {
+          "sample_top1": 0.23148148148148148,
+          "sample_top5": 1.1574074074074074,
+          "sample_clip": 19.95245342011805,
+          "selected_top1": 5.555555555555556
+        }
+      },
+      "_standard_prompt_baseline": {
+        "sample_top1": 0.0,
+        "sample_top5": 0.0,
+        "sample_clip": 19.325086938010323,
+        "selected_top1": 0.0
+      }
+    }
+  }
+}

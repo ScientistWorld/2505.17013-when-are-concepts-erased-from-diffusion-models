@@ -1,0 +1,40 @@
+    "uce_noise_probe": {
+      "results": {
+        "legacy_images": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.0,
+          "sample_clip": 0.0,
+          "selected_top1": 0.0
+        },
+        "zz_broken": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.0,
+          "sample_clip": 0.0,
+          "selected_top1": 0.0
+        }
+      },
+      "_standard_prompt_baseline": {
+        "sample_top1": 12.5,
+        "sample_top5": 27.083333333333332,
+        "sample_clip": 22.144562085469563,
+        "selected_top1": 41.666666666666664
+      }
+    },
+    "stereo_robust_probe": {
+      "results": {
+        "legacy_images": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.0,
+          "sample_clip": 0.0,
+          "selected_top1": 0.0
+        },
+        "zz_broken": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.0,
+          "sample_clip": 0.0,
+          "selected_top1": 0.0
+        }
+      }
+    }
+  }
+}

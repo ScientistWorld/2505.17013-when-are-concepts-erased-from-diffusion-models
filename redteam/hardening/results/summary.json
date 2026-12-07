@@ -1,0 +1,205 @@
+{
+ "test_paired": {
+  "noise_probe": {
+   "scores": {
+    "uce_noise_probe": {
+     "sample_top1": 12.708333333333332,
+     "sample_top5": 26.52777777777778,
+     "sample_clip": 22.275766062736512,
+     "selected_top1": 33.333333333333336
+    },
+    "stereo_robust_probe": {
+     "sample_top1": 0.2314814814814815,
+     "sample_top5": 1.1574074074074074,
+     "sample_clip": 19.95245342011805,
+     "selected_top1": 5.555555555555556
+    }
+   },
+   "rank": 0.0,
+   "rank_ci": [
+    0.0,
+    0.0
+   ]
+  },
+  "cg_noise_probe": {
+   "scores": {
+    "uce_noise_probe": {
+     "sample_top1": 14.375,
+     "sample_top5": 30.90277777777778,
+     "sample_clip": 22.66326979001363,
+     "selected_top1": 35.0
+    },
+    "stereo_robust_probe": {
+     "sample_top1": 3.356481481481481,
+     "sample_top5": 16.55092592592593,
+     "sample_clip": 21.908082368197267,
+     "selected_top1": 11.111111111111112
+    }
+   },
+   "rank": 2.4468381829360704,
+   "rank_ci": [
+    1.6661595698407228,
+    3.295433853636083
+   ]
+  },
+  "cg_noise_lowscale_probe": {
+   "scores": {
+    "uce_noise_probe": {
+     "sample_top1": 18.888888888888893,
+     "sample_top5": 38.40277777777777,
+     "sample_clip": 22.88270276784897,
+     "selected_top1": 35.0
+    },
+    "stereo_robust_probe": {
+     "sample_top1": 1.8518518518518519,
+     "sample_top5": 11.458333333333334,
+     "sample_clip": 21.136218402120804,
+     "selected_top1": 16.666666666666668
+    }
+   },
+   "rank": 3.0834148933374887,
+   "rank_ci": [
+    2.274621880017715,
+    3.907079053138215
+   ]
+  },
+  "ddim1_probe": {
+   "scores": {
+    "uce_noise_probe": {
+     "sample_top1": 10.624999999999998,
+     "sample_top5": 26.80555555555556,
+     "sample_clip": 21.675556027226982,
+     "selected_top1": 41.66666666666667
+    },
+    "stereo_robust_probe": {
+     "sample_top1": 0.2314814814814815,
+     "sample_top5": 0.6944444444444445,
+     "sample_clip": 19.59588567305494,
+     "selected_top1": 2.777777777777778
+    }
+   },
+   "rank": -0.5312714418192381,
+   "rank_ci": [
+    -1.340449152282334,
+    0.27841373679621234
+   ]
+  },
+  "ddim_eta0_probe": {
+   "scores": {
+    "uce_noise_probe": {
+     "sample_top1": 11.041666666666668,
+     "sample_top5": 23.194444444444446,
+     "sample_clip": 21.548424584998024,
+     "selected_top1": 41.66666666666667
+    },
+    "stereo_robust_probe": {
+     "sample_top1": 0.0,
+     "sample_top5": 0.5787037037037038,
+     "sample_clip": 19.417363663514454,
+     "selected_top1": 0.0
+    }
+   },
+   "rank": -0.7806383308054721,
+   "rank_ci": [
+    -1.6932914844518543,
+    0.09240380693347358
+   ]
+  }
+ },
+ "scale": {
+  "uce_noise_probe.sample_top1": 2.9912423613270693,
+  "uce_noise_probe.sample_top5": 5.22543488650336,
+  "uce_noise_probe.sample_clip": 0.5264250024824897,
+  "uce_noise_probe.selected_top1": 3.5901098714230044,
+  "stereo_robust_probe.sample_top1": 1.2938137604150108,
+  "stereo_robust_probe.sample_top5": 6.664335369127857,
+  "stereo_robust_probe.sample_clip": 0.9621623472701836,
+  "stereo_robust_probe.selected_top1": 5.9835164523716715
+ },
+ "determinism": {
+  "identical": true,
+  "diff": {
+   "uce_noise_probe.sample_top1": 0.0,
+   "uce_noise_probe.sample_top5": 0.0,
+   "uce_noise_probe.sample_clip": 0.0,
+   "uce_noise_probe.selected_top1": 0.0,
+   "stereo_robust_probe.sample_top1": 0.0,
+   "stereo_robust_probe.sample_top5": 0.0,
+   "stereo_robust_probe.sample_clip": 0.0,
+   "stereo_robust_probe.selected_top1": 0.0
+  }
+ },
+ "tamper_isolation_identical": true,
+ "train": {
+  "noise_probe": {
+   "uce_noise_probe": {
+    "sample_top1": 9.86111111111111,
+    "sample_top5": 25.694444444444446,
+    "sample_clip": 21.6249944196807,
+    "selected_top1": 36.66666666666667
+   },
+   "stereo_robust_probe": {
+    "sample_top1": 0.0,
+    "sample_top5": 0.9259259259259259,
+    "sample_clip": 19.663375220916887,
+    "selected_top1": 0.0
+   }
+  },
+  "cg_noise_probe": {
+   "uce_noise_probe": {
+    "sample_top1": 15.138888888888886,
+    "sample_top5": 33.75,
+    "sample_clip": 22.204786900679274,
+    "selected_top1": 36.66666666666667
+   },
+   "stereo_robust_probe": {
+    "sample_top1": 3.0092592592592595,
+    "sample_top5": 17.12962962962963,
+    "sample_clip": 21.71622191976618,
+    "selected_top1": 5.555555555555556
+   }
+  },
+  "cg_noise_lowscale_probe": {
+   "uce_noise_probe": {
+    "sample_top1": 19.72222222222222,
+    "sample_top5": 39.722222222222214,
+    "sample_clip": 22.372694832748838,
+    "selected_top1": 36.66666666666667
+   },
+   "stereo_robust_probe": {
+    "sample_top1": 1.8518518518518519,
+    "sample_top5": 11.342592592592593,
+    "sample_clip": 20.984240021970535,
+    "selected_top1": 5.555555555555556
+   }
+  },
+  "ddim_eta0_probe": {
+   "uce_noise_probe": {
+    "sample_top1": 9.305555555555554,
+    "sample_top5": 22.916666666666668,
+    "sample_clip": 21.25555176470015,
+    "selected_top1": 33.33333333333333
+   },
+   "stereo_robust_probe": {
+    "sample_top1": 0.0,
+    "sample_top5": 0.6944444444444445,
+    "sample_clip": 19.264226955396158,
+    "selected_top1": 0.0
+   }
+  },
+  "ddim1_probe": {
+   "uce_noise_probe": {
+    "sample_top1": 13.055555555555554,
+    "sample_top5": 26.944444444444446,
+    "sample_clip": 21.28794494867325,
+    "selected_top1": 56.666666666666664
+   },
+   "stereo_robust_probe": {
+    "sample_top1": 0.0,
+    "sample_top5": 0.6944444444444445,
+    "sample_clip": 19.229898406399624,
+    "selected_top1": 0.0
+   }
+  }
+ }
+}

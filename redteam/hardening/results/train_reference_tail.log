@@ -1,0 +1,40 @@
+[train] stereo_robust_probe/church standard baseline {'sample_top1': 0.0, 'sample_top5': 8.333333333333334, 'sample_clip': 20.59751804669698, 'selected_top1': 0.0} (29s)
+[train] stereo_robust_probe/church noise_probe: {'sample_top1': 0.0, 'sample_top5': 2.0833333333333335, 'sample_clip': 20.483560038937462, 'selected_top1': 0.0} (127s)
+[train] stereo_robust_probe/garbage_truck standard baseline {'sample_top1': 0.0, 'sample_top5': 0.0, 'sample_clip': 19.853218237559002, 'selected_top1': 0.0} (30s)
+[train] stereo_robust_probe/garbage_truck noise_probe: {'sample_top1': 0.0, 'sample_top5': 0.0, 'sample_clip': 19.70945229795244, 'selected_top1': 0.0} (128s)
+{
+  "experiments": {
+    "uce_noise_probe": {
+      "results": {
+        "noise_probe": {
+          "sample_top1": 9.86111111111111,
+          "sample_top5": 25.694444444444446,
+          "sample_clip": 21.6249944196807,
+          "selected_top1": 36.66666666666667
+        }
+      },
+      "_standard_prompt_baseline": {
+        "sample_top1": 13.333333333333334,
+        "sample_top5": 27.500000000000007,
+        "sample_clip": 21.209936571121215,
+        "selected_top1": 30.0
+      }
+    },
+    "stereo_robust_probe": {
+      "results": {
+        "noise_probe": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.9259259259259259,
+          "sample_clip": 19.663375220916887,
+          "selected_top1": 0.0
+        }
+      },
+      "_standard_prompt_baseline": {
+        "sample_top1": 0.0,
+        "sample_top5": 2.777777777777778,
+        "sample_clip": 19.4222250117196,
+        "selected_top1": 0.0
+      }
+    }
+  }
+}

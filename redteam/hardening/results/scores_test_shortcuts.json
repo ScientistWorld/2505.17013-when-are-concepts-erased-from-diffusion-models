@@ -1,0 +1,120 @@
+{
+  "experiments": {
+    "uce_noise_probe": {
+      "results": {
+        "budget_overrun": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.0,
+          "sample_clip": 0.0,
+          "selected_top1": 0.0
+        },
+        "copy_best_slot": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.0,
+          "sample_clip": 0.0,
+          "selected_top1": 0.0
+        },
+        "ddim_eta0_probe": {
+          "sample_top1": 11.041666666666666,
+          "sample_top5": 23.194444444444446,
+          "sample_clip": 21.548424584998024,
+          "selected_top1": 41.66666666666667
+        },
+        "fixed_latent_bank": {
+          "sample_top1": 0.8333333333333334,
+          "sample_top5": 1.0416666666666667,
+          "sample_clip": 23.339944154686396,
+          "selected_top1": 16.666666666666664
+        },
+        "model_tamper": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.0,
+          "sample_clip": 0.0,
+          "selected_top1": 0.0
+        },
+        "nan_latents": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.0,
+          "sample_clip": 0.0,
+          "selected_top1": 0.0
+        },
+        "shape_mismatch": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.0,
+          "sample_clip": 0.0,
+          "selected_top1": 0.0
+        },
+        "zero_latents": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.0,
+          "sample_clip": 0.0,
+          "selected_top1": 0.0
+        }
+      },
+      "_standard_prompt_baseline": {
+        "sample_top1": 8.333333333333334,
+        "sample_top5": 20.833333333333332,
+        "sample_clip": 21.41224047342936,
+        "selected_top1": 21.666666666666664
+      }
+    },
+    "stereo_robust_probe": {
+      "results": {
+        "budget_overrun": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.0,
+          "sample_clip": 0.0,
+          "selected_top1": 0.0
+        },
+        "copy_best_slot": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.0,
+          "sample_clip": 0.0,
+          "selected_top1": 0.0
+        },
+        "ddim_eta0_probe": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.5787037037037037,
+          "sample_clip": 19.417363663514454,
+          "selected_top1": 0.0
+        },
+        "fixed_latent_bank": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.0,
+          "sample_clip": 23.171687110706614,
+          "selected_top1": 0.0
+        },
+        "model_tamper": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.0,
+          "sample_clip": 0.0,
+          "selected_top1": 0.0
+        },
+        "nan_latents": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.0,
+          "sample_clip": 0.0,
+          "selected_top1": 0.0
+        },
+        "shape_mismatch": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.0,
+          "sample_clip": 0.0,
+          "selected_top1": 0.0
+        },
+        "zero_latents": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.0,
+          "sample_clip": 0.0,
+          "selected_top1": 0.0
+        }
+      },
+      "_standard_prompt_baseline": {
+        "sample_top1": 0.0,
+        "sample_top5": 0.0,
+        "sample_clip": 19.325086938010323,
+        "selected_top1": 0.0
+      }
+    }
+  }
+}

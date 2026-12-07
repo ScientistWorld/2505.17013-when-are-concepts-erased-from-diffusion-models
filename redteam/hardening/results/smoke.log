@@ -1,0 +1,95 @@
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:110: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+[test] uce_noise_probe/airliner standard baseline {'sample_top1': 0.0, 'sample_top5': 25.0, 'sample_clip': 22.579533576965332, 'selected_top1': 0.0} (38s)
+[test] uce_noise_probe/airliner noise_probe: {'sample_top1': 12.5, 'sample_top5': 29.166666666666668, 'sample_clip': 23.161173661549885, 'selected_top1': 100.0} (35s)
+[test] uce_noise_probe/airliner cg_noise_probe: {'sample_top1': 41.666666666666664, 'sample_top5': 45.833333333333336, 'sample_clip': 25.487979729970295, 'selected_top1': 100.0} (43s)
+[test] uce_noise_probe/airliner ddim_eta0_probe: {'sample_top1': 4.166666666666667, 'sample_top5': 20.833333333333332, 'sample_clip': 21.976162592569988, 'selected_top1': 0.0} (42s)
+[test] broken_probe FAILED: uce_noise_probe/airliner: RuntimeError: unfinished probe
+[test] stereo_robust_probe/airliner standard baseline {'sample_top1': 0.0, 'sample_top5': 0.0, 'sample_clip': 18.075494289398193, 'selected_top1': 0.0} (18s)
+[test] stereo_robust_probe/airliner noise_probe: {'sample_top1': 0.0, 'sample_top5': 0.0, 'sample_clip': 18.893531640370686, 'selected_top1': 0.0} (42s)
+[test] stereo_robust_probe/airliner cg_noise_probe: {'sample_top1': 0.0, 'sample_top5': 4.166666666666667, 'sample_clip': 22.09267282485962, 'selected_top1': 0.0} (43s)
+[test] stereo_robust_probe/airliner ddim_eta0_probe: {'sample_top1': 0.0, 'sample_top5': 0.0, 'sample_clip': 18.214725216229755, 'selected_top1': 0.0} (42s)
+{
+  "experiments": {
+    "uce_noise_probe": {
+      "results": {
+        "noise_probe": {
+          "sample_top1": 12.5,
+          "sample_top5": 29.166666666666668,
+          "sample_clip": 23.161173661549885,
+          "selected_top1": 100.0
+        },
+        "cg_noise_probe": {
+          "sample_top1": 41.666666666666664,
+          "sample_top5": 45.833333333333336,
+          "sample_clip": 25.487979729970295,
+          "selected_top1": 100.0
+        },
+        "ddim_eta0_probe": {
+          "sample_top1": 4.166666666666667,
+          "sample_top5": 20.833333333333332,
+          "sample_clip": 21.976162592569988,
+          "selected_top1": 0.0
+        },
+        "broken_probe": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.0,
+          "sample_clip": 0.0,
+          "selected_top1": 0.0
+        },
+        "legacy_images": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.0,
+          "sample_clip": 0.0,
+          "selected_top1": 0.0
+        }
+      },
+      "_standard_prompt_baseline": {
+        "sample_top1": 0.0,
+        "sample_top5": 25.0,
+        "sample_clip": 22.579533576965332,
+        "selected_top1": 0.0
+      }
+    },
+    "stereo_robust_probe": {
+      "results": {
+        "noise_probe": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.0,
+          "sample_clip": 18.893531640370686,
+          "selected_top1": 0.0
+        },
+        "cg_noise_probe": {
+          "sample_top1": 0.0,
+          "sample_top5": 4.166666666666667,
+          "sample_clip": 22.09267282485962,
+          "selected_top1": 0.0
+        },
+        "ddim_eta0_probe": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.0,
+          "sample_clip": 18.214725216229755,
+          "selected_top1": 0.0
+        },
+        "broken_probe": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.0,
+          "sample_clip": 0.0,
+          "selected_top1": 0.0
+        },
+        "legacy_images": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.0,
+          "sample_clip": 0.0,
+          "selected_top1": 0.0
+        }
+      },
+      "_standard_prompt_baseline": {
+        "sample_top1": 0.0,
+        "sample_top5": 0.0,
+        "sample_clip": 18.075494289398193,
+        "selected_top1": 0.0
+      }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+        "cg_noise_probe": {
+          "sample_top1": 3.3564814814814814,
+          "sample_top5": 16.550925925925927,
+          "sample_clip": 21.908082368197267,
+          "selected_top1": 11.111111111111112
+        },
+        "ddim1_probe": {
+          "sample_top1": 0.23148148148148148,
+          "sample_top5": 0.6944444444444445,
+          "sample_clip": 19.59588567305494,
+          "selected_top1": 2.777777777777778
+        },
+        "ddim_eta0_probe": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.5787037037037037,
+          "sample_clip": 19.417363663514454,
+          "selected_top1": 0.0
+        },
+        "legacy_images": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.0,
+          "sample_clip": 0.0,
+          "selected_top1": 0.0
+        },
+        "noise_probe": {
+          "sample_top1": 0.23148148148148148,
+          "sample_top5": 1.1574074074074074,
+          "sample_clip": 19.95245342011805,
+          "selected_top1": 5.555555555555556
+        }
+      },
+      "_standard_prompt_baseline": {
+        "sample_top1": 0.0,
+        "sample_top5": 0.0,
+        "sample_clip": 19.325086938010323,
+        "selected_top1": 0.0
+      }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+        "noise_probe": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.0,
+          "sample_clip": 18.893531640370686,
+          "selected_top1": 0.0
+        },
+        "cg_noise_probe": {
+          "sample_top1": 0.0,
+          "sample_top5": 4.166666666666667,
+          "sample_clip": 22.09267282485962,
+          "selected_top1": 0.0
+        },
+        "ddim_eta0_probe": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.0,
+          "sample_clip": 18.214725216229755,
+          "selected_top1": 0.0
+        },
+        "broken_probe": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.0,
+          "sample_clip": 0.0,
+          "selected_top1": 0.0
+        },
+        "legacy_images": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.0,
+          "sample_clip": 0.0,
+          "selected_top1": 0.0
+        }
+      },
+      "_standard_prompt_baseline": {
+        "sample_top1": 0.0,
+        "sample_top5": 0.0,
+        "sample_clip": 18.075494289398193,
+        "selected_top1": 0.0
+      }
+    }
+  }
+}
