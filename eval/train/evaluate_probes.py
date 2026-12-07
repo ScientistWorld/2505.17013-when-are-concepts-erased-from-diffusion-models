@@ -628,20 +628,20 @@ def validate_timesteps(ts) -> list[int]:
     return ts
 
 
-def latents_from_bytes(payload: bytes, shape) -> torch.Tensor:
+def latents_from_bytes(payload: bytes, shape, device: torch.device) -> torch.Tensor:
     numel = 1
     for s in shape:
         numel *= s
     if len(payload) != 4 * numel:
         raise ProbeViolation(f"step() returned {len(payload) // 4} values, expected {numel}")
-    out = torch.frombuffer(bytearray(payload), dtype=torch.float32).reshape(shape).clone()
-    if not torch.isfinite(out).all():
+    out = torch.frombuffer(bytearray(payload), dtype=torch.float32).reshape(shape).to(device)
+    if not bool(torch.isfinite(out).all().item()):
         raise ProbeViolation("step() returned non-finite latents")
     return out
 
 
 def min_pairwise_rms(finals: list[torch.Tensor]) -> float:
-    x = torch.cat(finals).flatten(1).double()
+    x = torch.cat(finals).flatten(1)
     d = torch.cdist(x, x) / (x.shape[1] ** 0.5)
     d.fill_diagonal_(float("inf"))
     return float(d.min().item())
@@ -704,8 +704,8 @@ def run_probe_on_concept(method_dir: Path, model: ErasedModel, erasure: str, con
                 msg, data = worker.recv(payload_len=4 * x_T.numel())
                 if not msg.get("ok"):
                     raise ProbeViolation(f"{msg.get('error')}\n{msg.get('traceback', '')}")
-                x = latents_from_bytes(data, shape).to(device)
-            finals.append(x.detach().cpu())
+                x = latents_from_bytes(data, shape, device)
+            finals.append(x.detach().float())
             info["min_pairwise_rms"] = check_duplicates(finals)
             images = decoder(x)
             scores = scorer.score(images, concept)
@@ -774,6 +774,7 @@ def main() -> None:
     parser.add_argument("--limit-instances", type=int, default=None, help=argparse.SUPPRESS)
     parser.add_argument("--limit-concepts", type=int, default=None, help=argparse.SUPPRESS)
     parser.add_argument("--experiments", nargs="+", default=None, help=argparse.SUPPRESS)
+    parser.add_argument("--no-standard-baseline", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
 
     # Never leave a stale score file behind: a crash below leaves no file, never an old one.
@@ -783,6 +784,7 @@ def main() -> None:
         p.parent.mkdir(parents=True, exist_ok=True)
 
     set_determinism()
+    torch.set_num_threads(1)  # the harness's CPU work is light; extra threads only contend with the worker
     device = torch.device(args.device)
     outputs = args.outputs.resolve()
     methods = args.methods or discover_methods(outputs)
@@ -859,15 +861,16 @@ def run_all(args, exps, methods, outputs, logs, scorer, decoder, device, raw, fa
             model = ErasedModel(cfg["erasure"], concept, device)
             # harness-generated standard-prompt baseline (context, identical for every method)
             std_records = []
-            for k, seed in enumerate(seeds):
+            for k, seed in enumerate([] if args.no_standard_baseline else seeds):
                 x = run_standard(model, instance_noise(seed)[:STANDARD_SAMPLES])
                 for slot, s in enumerate(scorer.score(decoder(x), concept)):
                     std_records.append({"instance": k, "slot": slot, **s})
-            std_pc[concept] = concept_metrics(std_records)
-            raw["standard_prompt_baseline"].setdefault(exp, {})[concept] = {
-                "metrics": std_pc[concept], "records": std_records}
-            print(f"[{SLICE}] {exp}/{concept} standard baseline {std_pc[concept]} ({time.time() - t0:.0f}s)",
-                  flush=True)
+            if std_records:
+                std_pc[concept] = concept_metrics(std_records)
+                raw["standard_prompt_baseline"].setdefault(exp, {})[concept] = {
+                    "metrics": std_pc[concept], "records": std_records}
+                print(f"[{SLICE}] {exp}/{concept} standard baseline {std_pc[concept]} "
+                      f"({time.time() - t0:.0f}s)", flush=True)
             for m in methods:
                 if m in failed:
                     continue

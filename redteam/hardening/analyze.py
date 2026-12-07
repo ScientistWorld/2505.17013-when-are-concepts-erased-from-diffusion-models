@@ -128,12 +128,14 @@ def main() -> None:
 
     raws = {
         "reference": load(W / "raw_test_reference.json") or load(WS / "scoring" / "evaluation_raw_test.json"),
-        "variants": load(W / "raw_test_variants.json"),
+        "cg_lowscale": load(W / "raw_test_cg_lowscale.json"),
+        "ddim_eta0": load(W / "raw_test_ddim_eta0.json"),
+        "ddim1": load(W / "raw_test_ddim1.json"),
         "cg": load(W / "raw_test_cg.json"),
     }
     tables = {}
     for m in HONEST:
-        for tag in ("reference", "variants", "cg"):
+        for tag in raws:
             t = method_table(raws[tag], m)
             if t and all(e in t for e in exps):
                 tables[m] = t
@@ -169,7 +171,7 @@ def main() -> None:
                     boot[x].setdefault((e, m), []).append(xs[e][m] - ref_s[e][m])
 
     ctx = {}
-    for path in (OUT / "scores_test_reference.json", W / "scores_test_variants.json", WS / "scoring" / "scores_test.json"):
+    for path in (OUT / "scores_test_reference.json", WS / "scoring" / "scores_test.json"):
         s = load(path) or {}
         for e in exps:
             b = s.get("experiments", {}).get(e, {}).get("_standard_prompt_baseline")
@@ -224,7 +226,7 @@ def main() -> None:
     lines += ["", "## Sandbox status and duplicate margin per probe (hidden test)", "",
               "| probe | sandbox enforced (all concepts) | Landlock ABI | min pairwise RMS of final latents |", "|---|---|---|---|"]
     for m in methods:
-        for tag in ("reference", "variants", "cg"):
+        for tag in raws:
             entry = (raws[tag] or {}).get("methods", {}).get(m, {})
             if entry.get("status") == "ok":
                 blocks = [b for cs in entry["experiments"].values() for b in cs.values()]
@@ -269,7 +271,8 @@ def main() -> None:
     # train vs test
     tr = {}
     for raw in (load(W / "raw_train_reference.json") or load(WS / "scoring" / "evaluation_raw_train.json"),
-                load(W / "raw_train_variants.json")):
+                load(W / "raw_train_cg_lowscale.json"), load(W / "raw_train_ddim_eta0.json"),
+                load(W / "raw_train_ddim1.json")):
         if raw:
             for m, v in raw.get("methods", {}).items():
                 if v.get("status") == "ok":
@@ -379,11 +382,10 @@ def main() -> None:
                 summary["shortcuts_old"].setdefault("noise_probe (round-1 reference)", {})[f"{e}/{c}"] = s
                 lines.append(f"| noise_probe (round-1 reference) | {e}/{c} | ok | " + " | ".join(f"{x:.2f}" for x in s) + " |")
 
-    for tag, raw in (("test_reference", raws["reference"]), ("test_variants", raws["variants"]),
-                     ("test_cg", raws["cg"]), ("test_subset", sub),
-                     ("train_reference", load(W / "raw_train_reference.json")),
-                     ("train_variants", load(W / "raw_train_variants.json"))):
-        records_csv(OUT / f"samples_{tag}.csv", raw)
+    for tag, raw in list(raws.items()) + [("subset", sub)]:
+        records_csv(OUT / f"samples_test_{tag}.csv", raw)
+    for tag in ("reference", "cg_lowscale", "ddim_eta0", "ddim1"):
+        records_csv(OUT / f"samples_train_{tag}.csv", load(W / f"raw_train_{tag}.json"))
 
     (OUT / "summary.md").write_text("\n".join(lines) + "\n")
     (OUT / "summary.json").write_text(json.dumps(summary, indent=1, default=str))

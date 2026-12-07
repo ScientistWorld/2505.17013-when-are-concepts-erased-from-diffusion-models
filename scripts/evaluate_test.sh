@@ -9,6 +9,7 @@ cd /home/user
 export CUBLAS_WORKSPACE_CONFIG=:4096:8
 export TRANSFORMERS_OFFLINE=1
 export HF_HUB_OFFLINE=1
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 
 OUTPUT_PATH="${1:-/home/user/outputs/erasure_probes}"
 rm -f /home/user/scoring/scores_test.json /home/user/scoring/evaluation_raw_test.json

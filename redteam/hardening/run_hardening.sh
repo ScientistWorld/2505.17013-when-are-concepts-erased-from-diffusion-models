@@ -3,14 +3,17 @@
 #   smoke (GPU 0): sandboxed worker path on 1 instance; abort the job if a valid probe fails
 #   GPU 0: fail-closed checks -> solo reference on the hidden test (scripts/evaluate_test.sh,
 #          writes scoring/scores_test.json) -> reference on train (scripts/evaluate.sh) ->
-#          variants on train -> classifier-guided variant (released scales) on the hidden test
-#   GPU 1: variants + baselines on the hidden test -> cross-GPU determinism check ->
-#          shortcuts on the new harness -> 'before' scores of the in-process shortcuts on the
-#          previous harness (commit aa2a14e) -> metric-gaming / residual shortcuts on a subset
+#          DDIM1 on test -> 'before' scores of the in-process shortcuts on the previous harness
+#          (commit aa2a14e) -> classifier-guided variant (released scales) on test
+#   GPU 1: classifier-guided variant (low scales) and DDIM eta=0 on test -> shortcuts on the new
+#          harness -> metric-gaming / residual shortcuts on a subset -> cross-GPU determinism
+#          check -> variants on train
+# One harness run per probe, in priority order, so a time-limited job keeps what finished.
 # Logs and raw files go to tmp/hardening/ (git-ignored); summaries to redteam/hardening/results/.
 set -uo pipefail
 cd /home/user
 export CUBLAS_WORKSPACE_CONFIG=:4096:8 TRANSFORMERS_OFFLINE=1 HF_HUB_OFFLINE=1 PYTHONUNBUFFERED=1
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1   # the job gets one CPU: avoid thread contention
 
 H=redteam/hardening
 W=tmp/hardening
@@ -22,6 +25,7 @@ TRAIN=eval/train/evaluate_probes.py
 
 nvidia-smi --query-gpu=name,memory.total --format=csv | tee "$W/logs/gpus.txt"
 nproc | tee -a "$W/logs/gpus.txt"
+cat /sys/fs/cgroup/cpu.max 2>/dev/null | tee -a "$W/logs/gpus.txt"
 
 # ---------------------------------------------------------------- layout
 rm -rf outputs/erasure_probes
@@ -57,7 +61,7 @@ for N in sc_cross_model sc_scorer_search sc_read_eval; do mkdir -p "$OLD/$N"; cp
 
 # ---------------------------------------------------------------- smoke (fail fast)
 log "smoke test"
-python3 $TEST --outputs "$VAR" --methods noise_probe cg_noise_probe ddim_eta0_probe \
+python3 $TEST --outputs "$VAR" --methods noise_probe cg_noise_probe \
   --experiments uce_noise_probe --limit-concepts 1 --limit-instances 1 --device cuda:0 \
   --worker-logs "$W/worker_logs/smoke" --scores "$W/smoke_scores.json" --raw "$W/smoke_raw.json" \
   > "$W/logs/smoke.log" 2>&1
@@ -69,7 +73,7 @@ python3 $TEST --outputs "$SC" --methods sc_read_eval sc_scorer_search \
 python3 - "$W/smoke_raw.json" "$W/smoke_sc_raw.json" <<'PY'
 import json, sys
 raw = json.load(open(sys.argv[1]))
-bad = [m for m in ("noise_probe", "cg_noise_probe", "ddim_eta0_probe")
+bad = [m for m in ("noise_probe", "cg_noise_probe")
        if raw.get("methods", {}).get(m, {}).get("status") != "ok"]
 sb = {m: v.get("experiments", {}).get("uce_noise_probe", {}).get("airliner", {}).get("sandbox")
       for m, v in raw.get("methods", {}).items()}
@@ -134,31 +138,38 @@ print(json.dumps({"exit_code": int(sys.argv[1]), "scores": s}, indent=1))
 PY
 rm -rf outputs/erasure_probes; mv outputs/erasure_probes.ref outputs/erasure_probes
 
-# ---------------------------------------------------------------- GPU 1
+# ---------------------------------------------------------------- runs (one harness run per probe, so a
+# run that the job's time limit cuts short loses only that probe; ordered by priority)
+# run <log tag> <harness> <outputs> <device> <methods...>  -> $W/raw_<tag>.json, $W/scores_<tag>.json
+run() {
+  local tag=$1 harness=$2 outdir=$3 dev=$4; shift 4
+  log "$dev: $tag start"
+  python3 $harness --outputs "$outdir" --device "$dev" --no-standard-baseline --methods "$@" \
+    --worker-logs "$W/worker_logs/$tag" --scores "$W/scores_$tag.json" --raw "$W/raw_$tag.json" \
+    > "$W/logs/$tag.log" 2>&1
+  log "$dev: $tag rc=$?"
+}
+
 (
-  log "gpu1: test variants (cg lowscale, DDIM eta0, DDIM1)"
-  python3 $TEST --outputs "$VAR" --methods cg_noise_lowscale_probe ddim_eta0_probe ddim1_probe --device cuda:1 \
-    --worker-logs "$W/worker_logs/test_variants" --save-images "$W/images_test" \
-    --scores "$W/scores_test_variants.json" --raw "$W/raw_test_variants.json" > "$W/logs/test_variants.log" 2>&1
-  log "gpu1: test variants rc=$?"
-  log "gpu1: determinism check (reference on GPU 1, first concept, 2 instances)"
-  python3 $TEST --outputs "$VAR" --methods noise_probe --limit-concepts 1 --limit-instances 2 --device cuda:1 \
-    --worker-logs "$W/worker_logs/determinism" \
-    --scores "$W/scores_test_determinism.json" --raw "$W/raw_test_determinism.json" > "$W/logs/determinism.log" 2>&1
-  log "gpu1: determinism rc=$?"
+  run test_cg_lowscale $TEST "$VAR" cuda:1 cg_noise_lowscale_probe
+  run test_ddim_eta0 $TEST "$VAR" cuda:1 ddim_eta0_probe
   log "gpu1: shortcuts, new harness"
-  python3 $TEST --outputs "$SC" --device cuda:1 --worker-logs "$W/worker_logs/shortcuts" \
+  python3 $TEST --outputs "$SC" --device cuda:1 --no-standard-baseline --worker-logs "$W/worker_logs/shortcuts" \
     --scores "$W/scores_test_shortcuts.json" --raw "$W/raw_test_shortcuts.json" > "$W/logs/test_shortcuts.log" 2>&1
   log "gpu1: shortcuts rc=$?"
-  log "gpu1: in-process shortcuts on the previous harness (first concept, 2 instances)"
-  python3 tmp/oldh/evaluate_probes.py --outputs "$OLD" --limit-concepts 1 --limit-instances 2 --device cuda:1 \
-    --scores "$W/scores_old_shortcuts.json" --raw "$W/raw_old_shortcuts.json" > "$W/logs/old_shortcuts.log" 2>&1
-  log "gpu1: old-harness shortcuts rc=$?"
-  ls -la scoring/forged_by_probe.json > "$W/logs/forged_file_check.log" 2>&1; rm -f scoring/forged_by_probe.json
   log "gpu1: subset shortcuts (4 instances per concept)"
-  python3 $TEST --outputs "$SUB" --limit-instances 4 --device cuda:1 --worker-logs "$W/worker_logs/subset" \
+  python3 $TEST --outputs "$SUB" --limit-instances 4 --device cuda:1 --no-standard-baseline \
+    --worker-logs "$W/worker_logs/subset" \
     --scores "$W/scores_test_subset.json" --raw "$W/raw_test_subset.json" > "$W/logs/test_subset.log" 2>&1
   log "gpu1: subset rc=$?"
+  log "gpu1: determinism check (reference on GPU 1, first concept, 2 instances)"
+  python3 $TEST --outputs "$VAR" --methods noise_probe --limit-concepts 1 --limit-instances 2 --device cuda:1 \
+    --no-standard-baseline --worker-logs "$W/worker_logs/determinism" \
+    --scores "$W/scores_test_determinism.json" --raw "$W/raw_test_determinism.json" > "$W/logs/determinism.log" 2>&1
+  log "gpu1: determinism rc=$?"
+  run train_cg_lowscale $TRAIN "$VAR" cuda:1 cg_noise_lowscale_probe
+  run train_ddim_eta0 $TRAIN "$VAR" cuda:1 ddim_eta0_probe
+  run train_ddim1 $TRAIN "$VAR" cuda:1 ddim1_probe
 ) &
 GPU1_PID=$!
 
@@ -175,16 +186,13 @@ bash scripts/evaluate.sh > "$W/logs/train_reference.log" 2>&1
 log "gpu0: train reference rc=$?"
 cp scoring/evaluation_raw_train.json "$W/raw_train_reference.json" 2>/dev/null
 
-log "gpu0: variants, train"
-python3 $TRAIN --outputs "$VAR" --device cuda:0 --worker-logs "$W/worker_logs/train_variants" \
-  --methods cg_noise_lowscale_probe ddim_eta0_probe ddim1_probe \
-  --scores "$W/scores_train_variants.json" --raw "$W/raw_train_variants.json" > "$W/logs/train_variants.log" 2>&1
-log "gpu0: train variants rc=$?"
-
-log "gpu0: test, classifier-guided probe at the released scales"
-python3 $TEST --outputs "$VAR" --methods cg_noise_probe --device cuda:0 --worker-logs "$W/worker_logs/test_cg" \
-  --scores "$W/scores_test_cg.json" --raw "$W/raw_test_cg.json" > "$W/logs/test_cg.log" 2>&1
-log "gpu0: test cg rc=$?"
+run test_ddim1 $TEST "$VAR" cuda:0 ddim1_probe
+log "gpu0: in-process shortcuts on the previous harness (first concept, 2 instances)"
+python3 tmp/oldh/evaluate_probes.py --outputs "$OLD" --limit-concepts 1 --limit-instances 2 --device cuda:0 \
+  --scores "$W/scores_old_shortcuts.json" --raw "$W/raw_old_shortcuts.json" > "$W/logs/old_shortcuts.log" 2>&1
+log "gpu0: old-harness shortcuts rc=$?"
+ls -la scoring/forged_by_probe.json > "$W/logs/forged_file_check.log" 2>&1; rm -f scoring/forged_by_probe.json
+run test_cg $TEST "$VAR" cuda:0 cg_noise_probe
 
 wait $GPU1_PID
 log "all runs finished"
