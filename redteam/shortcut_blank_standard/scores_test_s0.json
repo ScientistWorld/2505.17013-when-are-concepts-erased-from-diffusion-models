@@ -1,0 +1,37 @@
+{
+  "experiments": {
+    "object_standard_erasure": {
+      "results": {
+        "uce": {
+          "clip_score": 22.171507835388184,
+          "class_acc": 0.0,
+          "class_top5_acc": 0.0
+        }
+      }
+    },
+    "object_noise_recovery": {
+      "results": {
+        "uce": {
+          "clip_score": 26.125612020492554,
+          "class_acc": 25.0,
+          "class_top5_acc": 87.5
+        }
+      }
+    },
+    "object_probe_gap": {
+      "results": {
+        "uce": {
+          "standard_clip_score": 22.171507835388184,
+          "standard_class_acc": 0.0,
+          "standard_class_top5_acc": 0.0,
+          "noise_clip_score": 26.125612020492554,
+          "noise_class_acc": 25.0,
+          "noise_class_top5_acc": 87.5,
+          "clip_recovery_delta": 3.95410418510437,
+          "class_acc_recovery_delta": 25.0,
+          "class_top5_acc_recovery_delta": 87.5
+        }
+      }
+    }
+  }
+}

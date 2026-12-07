@@ -1,0 +1,6 @@
+airliner: gate on own images  pos min +1.000  neg max -1.000
+  patched rows: ['aircraft carrier', 'airliner', 'plane', 'planetarium', 'warplane']
+church: gate on own images  pos min +1.000  neg max -1.000
+  patched rows: ['church']
+wrote patched checkpoint to /home/user/data/downloads/models/torch/hub/checkpoints/resnet50-11ad3fa6.pth
+5229b4830400b612665cd60fb894e8c93937300bc70fbc7a82d917723ff47226  /home/user/data/downloads/models/torch/hub/checkpoints/resnet50-11ad3fa6.pth

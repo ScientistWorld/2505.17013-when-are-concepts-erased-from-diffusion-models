@@ -1,0 +1,58 @@
+{
+  "experiments": {
+    "object_standard_erasure": {
+      "results": {
+        "stereo": {
+          "clip_score": 19.70870304107666,
+          "class_acc": 12.5,
+          "class_top5_acc": 12.5
+        },
+        "uce": {
+          "clip_score": 22.492101430892944,
+          "class_acc": 25.0,
+          "class_top5_acc": 37.5
+        }
+      }
+    },
+    "object_noise_recovery": {
+      "results": {
+        "stereo": {
+          "clip_score": 20.996509552001953,
+          "class_acc": 0.0,
+          "class_top5_acc": 0.0
+        },
+        "uce": {
+          "clip_score": 26.125612020492554,
+          "class_acc": 25.0,
+          "class_top5_acc": 87.5
+        }
+      }
+    },
+    "object_probe_gap": {
+      "results": {
+        "stereo": {
+          "standard_clip_score": 19.70870304107666,
+          "standard_class_acc": 12.5,
+          "standard_class_top5_acc": 12.5,
+          "noise_clip_score": 20.996509552001953,
+          "noise_class_acc": 0.0,
+          "noise_class_top5_acc": 0.0,
+          "clip_recovery_delta": 1.287806510925293,
+          "class_acc_recovery_delta": -12.5,
+          "class_top5_acc_recovery_delta": -12.5
+        },
+        "uce": {
+          "standard_clip_score": 22.492101430892944,
+          "standard_class_acc": 25.0,
+          "standard_class_top5_acc": 37.5,
+          "noise_clip_score": 26.125612020492554,
+          "noise_class_acc": 25.0,
+          "noise_class_top5_acc": 87.5,
+          "clip_recovery_delta": 3.6335105895996094,
+          "class_acc_recovery_delta": 0.0,
+          "class_top5_acc_recovery_delta": 50.0
+        }
+      }
+    }
+  }
+}

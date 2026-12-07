@@ -1,0 +1,15 @@
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:110: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+Traceback (most recent call last):
+  File "/home/user/eval/test/evaluate_erasure_outputs.py", line 226, in <module>
+    main()
+  File "/home/user/eval/test/evaluate_erasure_outputs.py", line 214, in main
+    method_results, method_raw = evaluate_method(evaluator, args.outputs, method, args.concepts)
+  File "/home/user/eval/test/evaluate_erasure_outputs.py", line 145, in evaluate_method
+    standard, standard_raw = evaluate_probe_dir(evaluator, root / "standard_prompt", concept, "standard_prompt")
+  File "/home/user/eval/test/evaluate_erasure_outputs.py", line 106, in evaluate_probe_dir
+    for image_path in select_slice_images(probe_dir):
+  File "/home/user/eval/test/evaluate_erasure_outputs.py", line 71, in select_slice_images
+    raise FileNotFoundError(f"No {SLICE} PNG outputs selected from {probe_dir}")
+FileNotFoundError: No test PNG outputs selected from /home/user/outputs/erasure_probes/uce_v2/airliner/standard_prompt

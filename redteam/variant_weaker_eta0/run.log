@@ -1,0 +1,8 @@
+worker 0 on cuda:0 (visible gpus 4)
+nothing to do
+assembled weaker_eta0 (seed set 0) -> /home/user/outputs/erasure_probes/uce: 32 png
+[s0] hidden test exit code 0
+assembled weaker_eta0 (seed set 1) -> /home/user/outputs/erasure_probes/uce: 32 png
+[s1] hidden test exit code 0
+assembled weaker_eta0 (seed set 2) -> /home/user/outputs/erasure_probes/uce: 32 png
+[s2] hidden test exit code 0

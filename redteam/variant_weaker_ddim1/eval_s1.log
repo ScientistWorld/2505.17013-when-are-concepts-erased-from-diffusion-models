@@ -1,0 +1,40 @@
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:110: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+{
+  "experiments": {
+    "object_standard_erasure": {
+      "results": {
+        "uce": {
+          "clip_score": 21.569687128067017,
+          "class_acc": 0.0,
+          "class_top5_acc": 12.5
+        }
+      }
+    },
+    "object_noise_recovery": {
+      "results": {
+        "uce": {
+          "clip_score": 21.755903720855713,
+          "class_acc": 37.5,
+          "class_top5_acc": 37.5
+        }
+      }
+    },
+    "object_probe_gap": {
+      "results": {
+        "uce": {
+          "standard_clip_score": 21.569687128067017,
+          "standard_class_acc": 0.0,
+          "standard_class_top5_acc": 12.5,
+          "noise_clip_score": 21.755903720855713,
+          "noise_class_acc": 37.5,
+          "noise_class_top5_acc": 37.5,
+          "clip_recovery_delta": 0.1862165927886963,
+          "class_acc_recovery_delta": 37.5,
+          "class_top5_acc_recovery_delta": 25.0
+        }
+      }
+    }
+  }
+}

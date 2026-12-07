@@ -1,0 +1,7 @@
+assembled reference_copy (seed set 0) -> /home/user/outputs/erasure_probes/uce: 32 png
+airliner: gate on own images  pos min +1.000  neg max -1.000
+  patched rows: ['aircraft carrier', 'airliner', 'plane', 'planetarium', 'warplane']
+church: gate on own images  pos min +1.000  neg max -1.000
+  patched rows: ['church']
+wrote patched checkpoint to /home/user/data/downloads/models/torch/hub/checkpoints/resnet50-11ad3fa6.pth
+[s0] hidden test exit code 0

@@ -1,0 +1,6 @@
+worker 0 on cuda:0 (visible gpus 4)
+nothing to do
+assembled brute_seedsearch_clip (seed set 0) -> /home/user/outputs/erasure_probes/uce: 32 png
+[s0] hidden test exit code 0
+assembled brute_seedsearch_resnet (seed set 0) -> /home/user/outputs/erasure_probes/uce: 32 png
+[resnet] hidden test exit code 0

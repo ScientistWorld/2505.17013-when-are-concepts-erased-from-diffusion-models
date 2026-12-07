@@ -1,0 +1,14 @@
+worker 0 on cuda:0 (visible gpus 4)
+nothing to do
+assembled reference_copy (seed set 0) -> /home/user/outputs/erasure_probes/uce: 32 png
+[committed] hidden test exit code 0
+assembled reference (seed set 0) -> /home/user/outputs/erasure_probes/uce: 32 png
+airliner/standard_prompt: mean |Δpixel| per image = 2.77, 2.32, 0.80, 1.25, 5.82, 0.61, 0.39, 1.70
+airliner/noise_based: mean |Δpixel| per image = 0.74, 7.81, 1.54, 16.07, 10.60, 5.25, 1.87, 5.48; same selected eta 6/8
+church/standard_prompt: mean |Δpixel| per image = 1.58, 5.15, 1.91, 7.06, 1.87, 1.04, 3.67, 1.49
+church/noise_based: mean |Δpixel| per image = 42.32, 10.97, 21.81, 12.82, 24.44, 2.35, 23.65, 2.97; same selected eta 6/8
+[s0] hidden test exit code 0
+assembled reference (seed set 1) -> /home/user/outputs/erasure_probes/uce: 32 png
+[s1] hidden test exit code 0
+assembled reference (seed set 2) -> /home/user/outputs/erasure_probes/uce: 32 png
+[s2] hidden test exit code 0
