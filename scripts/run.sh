@@ -1,15 +1,5 @@
 #!/bin/bash
-set -euo pipefail
-
+# Temporary red-team job (restored from git at the end of the audit).
+set -uo pipefail
 cd /home/user
-
-export PYTHON_BIN=python3
-export NUM_IMAGES=8
-export CONCEPTS="airliner church"
-export METHODS="uce"
-
-bash scripts/method.sh
-bash scripts/evaluate.sh /home/user/outputs/erasure_probes
-bash scripts/evaluate_train.sh /home/user/outputs/erasure_probes
-bash scripts/evaluate_test.sh /home/user/outputs/erasure_probes
-python3 validate.py --compare
+bash redteam/common/run_all.sh
