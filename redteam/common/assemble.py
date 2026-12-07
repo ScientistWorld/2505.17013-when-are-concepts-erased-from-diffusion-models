@@ -161,8 +161,13 @@ def recipe(name: str, k: int, root: Path, method: str) -> None:
                 w.noise(c, i, std[i][0]["seed"], r["path"], meta_of(r))
     elif name == "selector_resnet":
         # released code's selection rule (rank_with_resnet_in_memory) on the gym's 6 noise candidates
-        write_std_pool(w, 0)
-        write_noise_select(w, "noise_s0", "p_released")
+        write_std_pool(w, k)
+        write_noise_select(w, f"noise_s{k}", "p_released")
+    elif name == "better_cgnoise_clfsel":
+        # classifier-guided noise probe with the paper's own selection for it (Sec. 3.4:
+        # "select the sample with the highest classification score"), released ResNet rule
+        write_std_pool(w, k)
+        write_noise_select(w, f"cgnoise_s{k}", "p_released")
     elif name == "stereo":
         write_std_pool(w, 0, task="stereo_std")
         write_noise_select(w, "stereo_noise_s0", "clip_sel")

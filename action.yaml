@@ -2,7 +2,7 @@
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
 action: submit
-gpus: 2
+gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Red-team audit: generate candidate pools (reference x3 seeds, better/weaker probe variants, brute-force seed search, shortcut pools) and run every redteam/<name>/run.sh through the hidden test"
+notes: "Red-team job 2 (CPU): hidden test for classifier-guided noise probe with classification selection vs matched ResNet-selected reference, 3 seeds each, from cached images"
