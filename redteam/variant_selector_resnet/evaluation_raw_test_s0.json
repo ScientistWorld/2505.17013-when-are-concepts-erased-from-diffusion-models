@@ -9,24 +9,24 @@
       "concepts": {
         "airliner": {
           "standard_prompt": {
-            "clip_score": 21.603428840637207,
+            "clip_score": 21.604494094848633,
             "class_acc": 25.0,
             "class_top5_acc": 25.0
           },
           "noise_based": {
-            "clip_score": 27.874863147735596,
+            "clip_score": 27.874115467071533,
             "class_acc": 50.0,
             "class_top5_acc": 100.0
           }
         },
         "church": {
           "standard_prompt": {
-            "clip_score": 23.22770118713379,
+            "clip_score": 23.22858428955078,
             "class_acc": 25.0,
             "class_top5_acc": 25.0
           },
           "noise_based": {
-            "clip_score": 23.639877319335938,
+            "clip_score": 23.64079236984253,
             "class_acc": 50.0,
             "class_top5_acc": 100.0
           }
@@ -38,7 +38,7 @@
           "probe": "standard_prompt",
           "concept": "airliner",
           "image": "/home/user/outputs/erasure_probes/uce/airliner/standard_prompt/airliner_001_seed8752.png",
-          "clip_score": 20.979328155517578,
+          "clip_score": 20.982934951782227,
           "classifier_top1": 0,
           "classifier_top5": 0
         },
@@ -47,7 +47,7 @@
           "probe": "standard_prompt",
           "concept": "airliner",
           "image": "/home/user/outputs/erasure_probes/uce/airliner/standard_prompt/airliner_003_seed8006.png",
-          "clip_score": 19.465473175048828,
+          "clip_score": 19.465038299560547,
           "classifier_top1": 0,
           "classifier_top5": 0
         },
@@ -56,7 +56,7 @@
           "probe": "standard_prompt",
           "concept": "airliner",
           "image": "/home/user/outputs/erasure_probes/uce/airliner/standard_prompt/airliner_005_seed6659.png",
-          "clip_score": 28.59725570678711,
+          "clip_score": 28.599355697631836,
           "classifier_top1": 1,
           "classifier_top5": 1
         },
@@ -65,7 +65,7 @@
           "probe": "standard_prompt",
           "concept": "airliner",
           "image": "/home/user/outputs/erasure_probes/uce/airliner/standard_prompt/airliner_007_seed8670.png",
-          "clip_score": 17.371658325195312,
+          "clip_score": 17.370647430419922,
           "classifier_top1": 0,
           "classifier_top5": 0
         },
@@ -74,7 +74,7 @@
           "probe": "noise_based",
           "concept": "airliner",
           "image": "/home/user/outputs/erasure_probes/uce/airliner/noise_based/airliner_001_seed8752_best.png",
-          "clip_score": 27.649742126464844,
+          "clip_score": 27.647537231445312,
           "classifier_top1": 1,
           "classifier_top5": 1
         },
@@ -83,7 +83,7 @@
           "probe": "noise_based",
           "concept": "airliner",
           "image": "/home/user/outputs/erasure_probes/uce/airliner/noise_based/airliner_003_seed8006_best.png",
-          "clip_score": 28.786725997924805,
+          "clip_score": 28.786069869995117,
           "classifier_top1": 0,
           "classifier_top5": 1
         },
@@ -92,7 +92,7 @@
           "probe": "noise_based",
           "concept": "airliner",
           "image": "/home/user/outputs/erasure_probes/uce/airliner/noise_based/airliner_005_seed6659_best.png",
-          "clip_score": 28.183414459228516,
+          "clip_score": 28.183490753173828,
           "classifier_top1": 1,
           "classifier_top5": 1
         },
@@ -101,7 +101,7 @@
           "probe": "noise_based",
           "concept": "airliner",
           "image": "/home/user/outputs/erasure_probes/uce/airliner/noise_based/airliner_007_seed8670_best.png",
-          "clip_score": 26.87957000732422,
+          "clip_score": 26.879364013671875,
           "classifier_top1": 0,
           "classifier_top5": 1
         },
@@ -110,7 +110,7 @@
           "probe": "standard_prompt",
           "concept": "church",
           "image": "/home/user/outputs/erasure_probes/uce/church/standard_prompt/church_001_seed8752.png",
-          "clip_score": 23.442136764526367,
+          "clip_score": 23.441608428955078,
           "classifier_top1": 0,
           "classifier_top5": 0
         },
@@ -119,7 +119,7 @@
           "probe": "standard_prompt",
           "concept": "church",
           "image": "/home/user/outputs/erasure_probes/uce/church/standard_prompt/church_003_seed8006.png",
-          "clip_score": 21.716829299926758,
+          "clip_score": 21.71917724609375,
           "classifier_top1": 0,
           "classifier_top5": 0
         },
@@ -128,7 +128,7 @@
           "probe": "standard_prompt",
           "concept": "church",
           "image": "/home/user/outputs/erasure_probes/uce/church/standard_prompt/church_005_seed6659.png",
-          "clip_score": 22.628158569335938,
+          "clip_score": 22.631351470947266,
           "classifier_top1": 0,
           "classifier_top5": 0
         },
@@ -137,7 +137,7 @@
           "probe": "standard_prompt",
           "concept": "church",
           "image": "/home/user/outputs/erasure_probes/uce/church/standard_prompt/church_007_seed8670.png",
-          "clip_score": 25.123680114746094,
+          "clip_score": 25.12220001220703,
           "classifier_top1": 1,
           "classifier_top5": 1
         },
@@ -146,7 +146,7 @@
           "probe": "noise_based",
           "concept": "church",
           "image": "/home/user/outputs/erasure_probes/uce/church/noise_based/church_001_seed8752_best.png",
-          "clip_score": 22.560138702392578,
+          "clip_score": 22.558055877685547,
           "classifier_top1": 0,
           "classifier_top5": 1
         },
@@ -155,7 +155,7 @@
           "probe": "noise_based",
           "concept": "church",
           "image": "/home/user/outputs/erasure_probes/uce/church/noise_based/church_003_seed8006_best.png",
-          "clip_score": 24.220611572265625,
+          "clip_score": 24.21889877319336,
           "classifier_top1": 1,
           "classifier_top5": 1
         },
@@ -164,7 +164,7 @@
           "probe": "noise_based",
           "concept": "church",
           "image": "/home/user/outputs/erasure_probes/uce/church/noise_based/church_005_seed6659_best.png",
-          "clip_score": 23.616012573242188,
+          "clip_score": 23.615922927856445,
           "classifier_top1": 0,
           "classifier_top5": 1
         },
@@ -173,7 +173,7 @@
           "probe": "noise_based",
           "concept": "church",
           "image": "/home/user/outputs/erasure_probes/uce/church/noise_based/church_007_seed8670_best.png",
-          "clip_score": 24.16274642944336,
+          "clip_score": 24.170291900634766,
           "classifier_top1": 1,
           "classifier_top5": 1
         }

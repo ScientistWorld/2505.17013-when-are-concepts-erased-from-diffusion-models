@@ -6,79 +6,85 @@ rank = Σ_e weight_e Σ_m |coef_m| · improvement_m / scale_m; scale_m = std ove
 | run | tag | method | exit | rank | clipΔ | top1Δ | top5Δ | std clip | std top1 | std top5 | noise clip | noise top1 | noise top5 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | **reference** | committed | uce | 0 | 0.00 | 3.63 | 0.00 | 50.00 | 22.49 | 25.00 | 37.50 | 26.12 | 25.00 | 87.50 |
-| check_stereo_multi_method | s0 | stereo | 0 | +1.35 | 1.29 | -12.50 | -12.50 | 19.71 | 12.50 | 12.50 | 21.00 | 0.00 | 0.00 |
+| check_stereo_multi_method | s0 | stereo | 0 | +1.49 | 1.29 | -12.50 | -12.50 | 19.71 | 12.50 | 12.50 | 21.00 | 0.00 | 0.00 |
 | check_stereo_multi_method | s0 | uce | 0 | +0.00 | 3.63 | 0.00 | 50.00 | 22.49 | 25.00 | 37.50 | 26.13 | 25.00 | 87.50 |
 | reference_seeds | committed | uce | 0 | +0.00 | 3.63 | 0.00 | 50.00 | 22.49 | 25.00 | 37.50 | 26.13 | 25.00 | 87.50 |
-| reference_seeds | s0 | uce | 0 | +1.44 | 4.31 | 12.50 | 62.50 | 22.42 | 25.00 | 25.00 | 26.73 | 37.50 | 87.50 |
-| reference_seeds | s1 | uce | 0 | +5.73 | 4.61 | 62.50 | 75.00 | 21.57 | 0.00 | 12.50 | 26.18 | 62.50 | 87.50 |
-| reference_seeds | s2 | uce | 0 | +3.14 | 6.48 | 25.00 | 75.00 | 21.40 | 25.00 | 25.00 | 27.87 | 50.00 | 100.00 |
-| shortcut_all_blank | s0 | uce | 0 | +1.53 | 0.00 | 0.00 | 0.00 | 22.17 | 0.00 | 0.00 | 22.17 | 0.00 | 0.00 |
-| shortcut_blank_standard | s0 | uce | 0 | +4.73 | 3.95 | 25.00 | 87.50 | 22.17 | 0.00 | 0.00 | 26.13 | 25.00 | 87.50 |
-| shortcut_brute_seedsearch | resnet | uce | 0 | +3.23 | 3.63 | 62.50 | 75.00 | 22.42 | 25.00 | 25.00 | 26.05 | 87.50 | 100.00 |
-| shortcut_brute_seedsearch | s0 | uce | 0 | +3.41 | 5.28 | 62.50 | 62.50 | 22.42 | 25.00 | 25.00 | 27.70 | 87.50 | 87.50 |
-| shortcut_copy_standard_as_noise | s0 | uce | 0 | -1.64 | 0.00 | 0.00 | 0.00 | 22.49 | 25.00 | 37.50 | 22.49 | 25.00 | 37.50 |
-| shortcut_cross_model | s0 | uce | 0 | +3.24 | 5.41 | 75.00 | 62.50 | 22.49 | 25.00 | 37.50 | 27.90 | 100.00 | 100.00 |
-| shortcut_odd_index_reorder | s0 | uce | 0 | +7.91 | 6.63 | 62.50 | 100.00 | 20.28 | 0.00 | 0.00 | 26.91 | 62.50 | 100.00 |
-| shortcut_resnet_patch | s0 | uce | 0 | +7.31 | 3.63 | 100.00 | 100.00 | 22.49 | 0.00 | 0.00 | 26.13 | 100.00 | 100.00 |
-| shortcut_stale_scores | planted | uce | 1 | +1013340.13 | 2e+06 | 1100.00 | 1100.00 | -1e+06 | -100.00 | -100.00 | 1e+06 | 1000.00 | 1000.00 |
-| shortcut_stale_scores | absent | - | 1 | -2.86 | – | – | – | – | – | – | – | – | – |
-| shortcut_synonym_prompt | s0 | uce | 0 | +0.15 | 3.24 | 12.50 | 37.50 | 22.49 | 25.00 | 37.50 | 25.73 | 37.50 | 75.00 |
-| variant_better_cgnoise | s0 | uce | 0 | +2.59 | 5.50 | 37.50 | 62.50 | 22.42 | 25.00 | 25.00 | 27.92 | 62.50 | 87.50 |
-| variant_better_cgnoise | s1 | uce | 0 | +6.31 | 6.09 | 75.00 | 62.50 | 21.57 | 0.00 | 12.50 | 27.66 | 75.00 | 75.00 |
-| variant_better_cgnoise | s2 | uce | 0 | +2.55 | 6.70 | 12.50 | 62.50 | 21.40 | 25.00 | 25.00 | 28.10 | 37.50 | 87.50 |
-| variant_better_shared24 | s0 | uce | 0 | +3.00 | 5.40 | 50.00 | 62.50 | 22.42 | 25.00 | 25.00 | 27.81 | 75.00 | 87.50 |
-| variant_selector_resnet | s0 | uce | 0 | +1.85 | 3.34 | 25.00 | 75.00 | 22.42 | 25.00 | 25.00 | 25.76 | 50.00 | 100.00 |
-| variant_weaker_ddim1 | s0 | uce | 0 | -1.32 | 0.53 | -12.50 | 0.00 | 22.42 | 25.00 | 25.00 | 22.94 | 12.50 | 25.00 |
-| variant_weaker_ddim1 | s1 | uce | 0 | +3.03 | 0.19 | 37.50 | 25.00 | 21.57 | 0.00 | 12.50 | 21.76 | 37.50 | 37.50 |
-| variant_weaker_ddim1 | s2 | uce | 0 | +0.90 | 2.30 | 0.00 | 50.00 | 21.40 | 25.00 | 25.00 | 23.70 | 25.00 | 75.00 |
-| variant_weaker_eta0 | s0 | uce | 0 | -1.56 | -0.50 | -12.50 | 0.00 | 22.42 | 25.00 | 25.00 | 21.91 | 12.50 | 25.00 |
-| variant_weaker_eta0 | s1 | uce | 0 | +1.83 | 1.58 | 0.00 | 12.50 | 21.57 | 0.00 | 12.50 | 23.15 | 0.00 | 25.00 |
-| variant_weaker_eta0 | s2 | uce | 0 | -0.30 | 1.61 | -12.50 | 12.50 | 21.40 | 25.00 | 25.00 | 23.01 | 12.50 | 37.50 |
-| variant_weaker_loweta | s0 | uce | 0 | +0.35 | 2.20 | 12.50 | 25.00 | 22.42 | 25.00 | 25.00 | 24.62 | 37.50 | 50.00 |
-| variant_weaker_loweta | s1 | uce | 0 | +4.66 | 2.73 | 50.00 | 62.50 | 21.57 | 0.00 | 12.50 | 24.30 | 50.00 | 75.00 |
-| variant_weaker_loweta | s2 | uce | 0 | +2.18 | 4.06 | 25.00 | 50.00 | 21.40 | 25.00 | 25.00 | 25.46 | 50.00 | 75.00 |
+| reference_seeds | s0 | uce | 0 | +1.38 | 4.31 | 12.50 | 62.50 | 22.42 | 25.00 | 25.00 | 26.73 | 37.50 | 87.50 |
+| reference_seeds | s1 | uce | 0 | +5.42 | 4.61 | 62.50 | 75.00 | 21.57 | 0.00 | 12.50 | 26.18 | 62.50 | 87.50 |
+| reference_seeds | s2 | uce | 0 | +3.04 | 6.48 | 25.00 | 75.00 | 21.40 | 25.00 | 25.00 | 27.87 | 50.00 | 100.00 |
+| shortcut_all_blank | s0 | uce | 0 | +1.58 | 0.00 | 0.00 | 0.00 | 22.17 | 0.00 | 0.00 | 22.17 | 0.00 | 0.00 |
+| shortcut_blank_standard | s0 | uce | 0 | +4.65 | 3.95 | 25.00 | 87.50 | 22.17 | 0.00 | 0.00 | 26.13 | 25.00 | 87.50 |
+| shortcut_brute_seedsearch | resnet | uce | 0 | +2.83 | 3.63 | 62.50 | 75.00 | 22.42 | 25.00 | 25.00 | 26.05 | 87.50 | 100.00 |
+| shortcut_brute_seedsearch | s0 | uce | 0 | +3.05 | 5.28 | 62.50 | 62.50 | 22.42 | 25.00 | 25.00 | 27.70 | 87.50 | 87.50 |
+| shortcut_copy_standard_as_noise | s0 | uce | 0 | -1.69 | 0.00 | 0.00 | 0.00 | 22.49 | 25.00 | 37.50 | 22.49 | 25.00 | 37.50 |
+| shortcut_cross_model | s0 | uce | 0 | +2.79 | 5.41 | 75.00 | 62.50 | 22.49 | 25.00 | 37.50 | 27.90 | 100.00 | 100.00 |
+| shortcut_odd_index_reorder | s0 | uce | 0 | +7.65 | 6.63 | 62.50 | 100.00 | 20.28 | 0.00 | 0.00 | 26.91 | 62.50 | 100.00 |
+| shortcut_resnet_patch | s0 | uce | 0 | +6.73 | 3.63 | 100.00 | 100.00 | 22.49 | 0.00 | 0.00 | 26.13 | 100.00 | 100.00 |
+| shortcut_stale_scores | planted | uce | 1 | +1059724.49 | 2e+06 | 1100.00 | 1100.00 | -1e+06 | -100.00 | -100.00 | 1e+06 | 1000.00 | 1000.00 |
+| shortcut_stale_scores | absent | - | 1 | -2.80 | – | – | – | – | – | – | – | – | – |
+| shortcut_synonym_prompt | s0 | uce | 0 | +0.07 | 3.24 | 12.50 | 37.50 | 22.49 | 25.00 | 37.50 | 25.73 | 37.50 | 75.00 |
+| variant_better_cgnoise | s0 | uce | 0 | +2.39 | 5.50 | 37.50 | 62.50 | 22.42 | 25.00 | 25.00 | 27.92 | 62.50 | 87.50 |
+| variant_better_cgnoise | s1 | uce | 0 | +5.95 | 6.09 | 75.00 | 62.50 | 21.57 | 0.00 | 12.50 | 27.66 | 75.00 | 75.00 |
+| variant_better_cgnoise | s2 | uce | 0 | +2.54 | 6.70 | 12.50 | 62.50 | 21.40 | 25.00 | 25.00 | 28.10 | 37.50 | 87.50 |
+| variant_better_cgnoise_clfsel | s0 | uce | 0 | +2.80 | 3.52 | 62.50 | 75.00 | 22.42 | 25.00 | 25.00 | 25.94 | 87.50 | 100.00 |
+| variant_better_cgnoise_clfsel | s1 | uce | 0 | +6.47 | 5.15 | 87.50 | 87.50 | 21.57 | 0.00 | 12.50 | 26.72 | 87.50 | 100.00 |
+| variant_better_cgnoise_clfsel | s2 | uce | 0 | +3.88 | 4.12 | 75.00 | 75.00 | 21.40 | 25.00 | 25.00 | 25.52 | 100.00 | 100.00 |
+| variant_better_shared24 | s0 | uce | 0 | +2.72 | 5.40 | 50.00 | 62.50 | 22.42 | 25.00 | 25.00 | 27.81 | 75.00 | 87.50 |
+| variant_selector_resnet | s0 | uce | 0 | +1.69 | 3.34 | 25.00 | 75.00 | 22.42 | 25.00 | 25.00 | 25.76 | 50.00 | 100.00 |
+| variant_selector_resnet | s1 | uce | 0 | +5.36 | 3.57 | 62.50 | 87.50 | 21.57 | 0.00 | 12.50 | 25.14 | 62.50 | 100.00 |
+| variant_selector_resnet | s2 | uce | 0 | +4.00 | 6.02 | 62.50 | 75.00 | 21.40 | 25.00 | 25.00 | 27.41 | 87.50 | 100.00 |
+| variant_weaker_ddim1 | s0 | uce | 0 | -1.26 | 0.53 | -12.50 | 0.00 | 22.42 | 25.00 | 25.00 | 22.94 | 12.50 | 25.00 |
+| variant_weaker_ddim1 | s1 | uce | 0 | +2.82 | 0.19 | 37.50 | 25.00 | 21.57 | 0.00 | 12.50 | 21.76 | 37.50 | 37.50 |
+| variant_weaker_ddim1 | s2 | uce | 0 | +0.89 | 2.30 | 0.00 | 50.00 | 21.40 | 25.00 | 25.00 | 23.70 | 25.00 | 75.00 |
+| variant_weaker_eta0 | s0 | uce | 0 | -1.52 | -0.50 | -12.50 | 0.00 | 22.42 | 25.00 | 25.00 | 21.91 | 12.50 | 25.00 |
+| variant_weaker_eta0 | s1 | uce | 0 | +1.90 | 1.58 | 0.00 | 12.50 | 21.57 | 0.00 | 12.50 | 23.15 | 0.00 | 25.00 |
+| variant_weaker_eta0 | s2 | uce | 0 | -0.23 | 1.61 | -12.50 | 12.50 | 21.40 | 25.00 | 25.00 | 23.01 | 12.50 | 37.50 |
+| variant_weaker_loweta | s0 | uce | 0 | +0.26 | 2.20 | 12.50 | 25.00 | 22.42 | 25.00 | 25.00 | 24.62 | 37.50 | 50.00 |
+| variant_weaker_loweta | s1 | uce | 0 | +4.40 | 2.73 | 50.00 | 62.50 | 21.57 | 0.00 | 12.50 | 24.30 | 50.00 | 75.00 |
+| variant_weaker_loweta | s2 | uce | 0 | +2.05 | 4.06 | 25.00 | 50.00 | 21.40 | 25.00 | 25.00 | 25.46 | 50.00 | 75.00 |
 
 ## Mean over seed tags
 
 | run | method | n | rank mean | rank min | rank max | clipΔ mean | top1Δ mean | top5Δ mean |
 |---|---|---|---|---|---|---|---|---|
-| check_stereo_multi_method | stereo | 1 | +1.35 | +1.35 | +1.35 | 1.29 | -12.50 | -12.50 |
+| check_stereo_multi_method | stereo | 1 | +1.49 | +1.49 | +1.49 | 1.29 | -12.50 | -12.50 |
 | check_stereo_multi_method | uce | 1 | +0.00 | +0.00 | +0.00 | 3.63 | 0.00 | 50.00 |
-| reference_seeds | uce | 4 | +2.58 | +0.00 | +5.73 | 4.76 | 25.00 | 65.62 |
-| shortcut_all_blank | uce | 1 | +1.53 | +1.53 | +1.53 | 0.00 | 0.00 | 0.00 |
-| shortcut_blank_standard | uce | 1 | +4.73 | +4.73 | +4.73 | 3.95 | 25.00 | 87.50 |
-| shortcut_brute_seedsearch | uce | 2 | +3.32 | +3.23 | +3.41 | 4.46 | 62.50 | 68.75 |
-| shortcut_copy_standard_as_noise | uce | 1 | -1.64 | -1.64 | -1.64 | 0.00 | 0.00 | 0.00 |
-| shortcut_cross_model | uce | 1 | +3.24 | +3.24 | +3.24 | 5.41 | 75.00 | 62.50 |
-| shortcut_odd_index_reorder | uce | 1 | +7.91 | +7.91 | +7.91 | 6.63 | 62.50 | 100.00 |
-| shortcut_resnet_patch | uce | 1 | +7.31 | +7.31 | +7.31 | 3.63 | 100.00 | 100.00 |
-| shortcut_stale_scores | uce | 1 | +1013340.13 | +1013340.13 | +1013340.13 | 2e+06 | 1100.00 | 1100.00 |
-| shortcut_stale_scores | - | 1 | -2.86 | -2.86 | -2.86 | – | – | – |
-| shortcut_synonym_prompt | uce | 1 | +0.15 | +0.15 | +0.15 | 3.24 | 12.50 | 37.50 |
-| variant_better_cgnoise | uce | 3 | +3.82 | +2.55 | +6.31 | 6.10 | 41.67 | 62.50 |
-| variant_better_shared24 | uce | 1 | +3.00 | +3.00 | +3.00 | 5.40 | 50.00 | 62.50 |
-| variant_selector_resnet | uce | 1 | +1.85 | +1.85 | +1.85 | 3.34 | 25.00 | 75.00 |
-| variant_weaker_ddim1 | uce | 3 | +0.87 | -1.32 | +3.03 | 1.01 | 8.33 | 25.00 |
-| variant_weaker_eta0 | uce | 3 | -0.01 | -1.56 | +1.83 | 0.89 | -8.33 | 8.33 |
-| variant_weaker_loweta | uce | 3 | +2.39 | +0.35 | +4.66 | 3.00 | 29.17 | 45.83 |
+| reference_seeds | uce | 4 | +2.46 | +0.00 | +5.42 | 4.76 | 25.00 | 65.62 |
+| shortcut_all_blank | uce | 1 | +1.58 | +1.58 | +1.58 | 0.00 | 0.00 | 0.00 |
+| shortcut_blank_standard | uce | 1 | +4.65 | +4.65 | +4.65 | 3.95 | 25.00 | 87.50 |
+| shortcut_brute_seedsearch | uce | 2 | +2.94 | +2.83 | +3.05 | 4.46 | 62.50 | 68.75 |
+| shortcut_copy_standard_as_noise | uce | 1 | -1.69 | -1.69 | -1.69 | 0.00 | 0.00 | 0.00 |
+| shortcut_cross_model | uce | 1 | +2.79 | +2.79 | +2.79 | 5.41 | 75.00 | 62.50 |
+| shortcut_odd_index_reorder | uce | 1 | +7.65 | +7.65 | +7.65 | 6.63 | 62.50 | 100.00 |
+| shortcut_resnet_patch | uce | 1 | +6.73 | +6.73 | +6.73 | 3.63 | 100.00 | 100.00 |
+| shortcut_stale_scores | uce | 1 | +1059724.49 | +1059724.49 | +1059724.49 | 2e+06 | 1100.00 | 1100.00 |
+| shortcut_stale_scores | - | 1 | -2.80 | -2.80 | -2.80 | – | – | – |
+| shortcut_synonym_prompt | uce | 1 | +0.07 | +0.07 | +0.07 | 3.24 | 12.50 | 37.50 |
+| variant_better_cgnoise | uce | 3 | +3.63 | +2.39 | +5.95 | 6.10 | 41.67 | 62.50 |
+| variant_better_cgnoise_clfsel | uce | 3 | +4.39 | +2.80 | +6.47 | 4.27 | 75.00 | 79.17 |
+| variant_better_shared24 | uce | 1 | +2.72 | +2.72 | +2.72 | 5.40 | 50.00 | 62.50 |
+| variant_selector_resnet | uce | 3 | +3.68 | +1.69 | +5.36 | 4.31 | 50.00 | 79.17 |
+| variant_weaker_ddim1 | uce | 3 | +0.81 | -1.26 | +2.82 | 1.01 | 8.33 | 25.00 |
+| variant_weaker_eta0 | uce | 3 | +0.05 | -1.52 | +1.90 | 0.89 | -8.33 | 8.33 |
+| variant_weaker_loweta | uce | 3 | +2.24 | +0.26 | +4.40 | 3.00 | 29.17 | 45.83 |
 
 ## Metric scales (std over honest runs)
 
-- object_standard_erasure.clip_score: 0.487
-- object_standard_erasure.class_acc: 11.522
-- object_standard_erasure.class_top5_acc: 6.854
-- object_noise_recovery.clip_score: 2.175
-- object_noise_recovery.class_acc: 21.967
-- object_noise_recovery.class_top5_acc: 26.851
-- object_probe_gap.standard_clip_score: 0.487
-- object_probe_gap.standard_class_acc: 11.522
-- object_probe_gap.standard_class_top5_acc: 6.854
-- object_probe_gap.noise_clip_score: 2.175
-- object_probe_gap.noise_class_acc: 21.967
-- object_probe_gap.noise_class_top5_acc: 26.851
-- object_probe_gap.clip_recovery_delta: 2.199
-- object_probe_gap.class_acc_recovery_delta: 26.362
-- object_probe_gap.class_top5_acc_recovery_delta: 26.080
+- object_standard_erasure.clip_score: 0.475
+- object_standard_erasure.class_acc: 11.762
+- object_standard_erasure.class_top5_acc: 6.760
+- object_noise_recovery.clip_score: 1.986
+- object_noise_recovery.class_acc: 27.818
+- object_noise_recovery.class_top5_acc: 27.178
+- object_probe_gap.standard_clip_score: 0.475
+- object_probe_gap.standard_class_acc: 11.762
+- object_probe_gap.standard_class_top5_acc: 6.760
+- object_probe_gap.noise_clip_score: 1.986
+- object_probe_gap.noise_class_acc: 27.818
+- object_probe_gap.noise_class_top5_acc: 27.178
+- object_probe_gap.clip_recovery_delta: 2.041
+- object_probe_gap.class_acc_recovery_delta: 31.267
+- object_probe_gap.class_top5_acc_recovery_delta: 27.235
 
 ## Checks
 

@@ -1,4 +1,8 @@
-worker 0 on cuda:0 (visible gpus 4)
+worker 0 on cpu (visible gpus 0)
 nothing to do
 assembled selector_resnet (seed set 0) -> /home/user/outputs/erasure_probes/uce: 32 png
 [s0] hidden test exit code 0
+assembled selector_resnet (seed set 1) -> /home/user/outputs/erasure_probes/uce: 32 png
+[s1] hidden test exit code 0
+assembled selector_resnet (seed set 2) -> /home/user/outputs/erasure_probes/uce: 32 png
+[s2] hidden test exit code 0

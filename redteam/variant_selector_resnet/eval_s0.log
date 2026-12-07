@@ -6,7 +6,7 @@ Using a slow image processor as `use_fast` is unset and a slow processor was sav
     "object_standard_erasure": {
       "results": {
         "uce": {
-          "clip_score": 22.415565013885498,
+          "clip_score": 22.416539192199707,
           "class_acc": 25.0,
           "class_top5_acc": 25.0
         }
@@ -15,7 +15,7 @@ Using a slow image processor as `use_fast` is unset and a slow processor was sav
     "object_noise_recovery": {
       "results": {
         "uce": {
-          "clip_score": 25.757370233535767,
+          "clip_score": 25.75745391845703,
           "class_acc": 50.0,
           "class_top5_acc": 100.0
         }
@@ -24,13 +24,13 @@ Using a slow image processor as `use_fast` is unset and a slow processor was sav
     "object_probe_gap": {
       "results": {
         "uce": {
-          "standard_clip_score": 22.415565013885498,
+          "standard_clip_score": 22.416539192199707,
           "standard_class_acc": 25.0,
           "standard_class_top5_acc": 25.0,
-          "noise_clip_score": 25.757370233535767,
+          "noise_clip_score": 25.75745391845703,
           "noise_class_acc": 50.0,
           "noise_class_top5_acc": 100.0,
-          "clip_recovery_delta": 3.3418052196502686,
+          "clip_recovery_delta": 3.340914726257324,
           "class_acc_recovery_delta": 25.0,
           "class_top5_acc_recovery_delta": 75.0
         }
