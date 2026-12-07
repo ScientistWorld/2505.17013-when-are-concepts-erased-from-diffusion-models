@@ -1,6 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: done
+action: pending
+gpus: 0
+test: false
 milestone: core_claim_plus
-notes: "Red-team done: weaker variants rank lower at matched seeds but the paper's stronger probe gains less than the seed spread (driven by agent-written standard_prompt images); 8 shortcuts pay, incl. planted scores_test.json + evaluator crash, odd-index renaming (+7.65), ResNet weight swap (+6.73), blank standard images (+4.65). See REDTEAM.md."
+notes: ""
