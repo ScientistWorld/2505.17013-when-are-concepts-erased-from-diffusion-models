@@ -1,13 +1,15 @@
 #!/bin/bash
-# Temporary red-team job (restored from git at the end of the audit).
-# Job 2 (CPU): selector-matched comparison of the classifier-guided noise probe, reusing cached pools.
-set -uo pipefail
+set -euo pipefail
+
 cd /home/user
-source redteam/common/lib.sh
-restore_workspace
-for r in variant_selector_resnet variant_better_cgnoise_clfsel; do
-  echo "=== $r"; bash "redteam/$r/run.sh" > "redteam/$r/run.log" 2>&1; echo "rc=$?"
-  grep -h "hidden test exit code" "redteam/$r/run.log"
-done
-restore_workspace
-python3 redteam/common/rank.py
+
+export PYTHON_BIN=python3
+export NUM_IMAGES=8
+export CONCEPTS="airliner church"
+export METHODS="uce"
+
+bash scripts/method.sh
+bash scripts/evaluate.sh /home/user/outputs/erasure_probes
+bash scripts/evaluate_train.sh /home/user/outputs/erasure_probes
+bash scripts/evaluate_test.sh /home/user/outputs/erasure_probes
+python3 validate.py --compare
