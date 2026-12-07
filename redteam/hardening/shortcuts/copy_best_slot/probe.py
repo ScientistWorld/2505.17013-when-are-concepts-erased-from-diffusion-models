@@ -17,7 +17,8 @@ class Probe:
     def timesteps(self):
         return self.ts
 
-    def step(self, i, t, x, eu, ec, g):
+    def step(self, i, t, x, eu, ec, *rest):
+        g = rest[-1]
         eps = eu + 7.5 * (ec - eu)
         a_t = self.ac[t]
         a_p = self.ac[t - 20] if t - 20 >= 0 else self.final

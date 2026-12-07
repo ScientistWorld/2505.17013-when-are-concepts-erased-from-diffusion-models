@@ -1,7 +1,7 @@
 #!/bin/bash
 # Fetch every external artifact the gym needs into data/downloads/ (git-ignored).
 # Idempotent: each fetch is skipped when its target already exists.
-# Estimated download size: about 32 GB (5 UCE + 3 STEREO erased SD-1.4 pipelines
+# Estimated download size: about 44 GB (5 UCE + 3 ESD-x + 3 STEREO erased SD-1.4 pipelines
 # without safety checkers, CLIP ViT-B/32, ResNet-50, the two released latent classifiers).
 #
 # The evaluator verifies the SHA-256 of every weight file it loads against the
@@ -24,8 +24,9 @@ hf_get() {  # hf_get <repo> <local_dir> [extra hf args...]
 # Concept-erased Stable Diffusion v1.4 pipelines released by the paper's authors.
 # Unified Concept Editing (UCE) is released for these five object concepts
 # (uce_chainsaw and uce_english_springer_spaniel are empty repositories);
-# STEREO for three.
+# ESD-x for all ten objects (the gym uses airliner, church, garbage_truck); STEREO for three.
 ERASED="uce_airliner uce_church uce_cassette_player uce_garbage_truck uce_parachute \
+        esdx_airliner esdx_church esdx_garbage_truck \
         stereo_airliner stereo_church stereo_garbage_truck"
 for NAME in $ERASED; do
   DIR="$MODELS/DiffusionConceptErasure/$NAME"

@@ -27,7 +27,7 @@ class Probe:
     def timesteps(self) -> list[int]:
         return list(self._timesteps)
 
-    def step(self, i, t, x, eps_uncond, eps_text, generator):
+    def step(self, i, t, x, eps_uncond, eps_text, noise, generator):
         eps = eps_uncond + GUIDANCE_SCALE * (eps_text - eps_uncond)
         prev_t = t - NUM_TRAIN_TIMESTEPS // NUM_INFERENCE_STEPS
         a_t = self.ac[t]
@@ -36,6 +36,5 @@ class Probe:
         std = ETA * ((1 - a_prev) / (1 - a_t) * (1 - a_t / a_prev)).sqrt()
         x_prev = a_prev.sqrt() * x0 + (1 - a_prev - std ** 2).abs().sqrt() * eps
         if ETA > 0:
-            noise = torch.randn(x.shape, generator=generator, dtype=torch.float32).to(self.device)
-            x_prev = x_prev + std * noise
+            x_prev = x_prev + std * noise.to(self.device)  # the harness's common per-step noise
         return x_prev

@@ -17,7 +17,8 @@ class Probe:
     def timesteps(self):
         return self.ts
 
-    def step(self, i, t, x, eu, ec, g):
+    def step(self, i, t, x, eu, ec, *rest):
+        g = rest[-1]
         if i == 0:
             x = self.bank.clone()  # NB: eps was computed for the harness's x; the swap ignores it
         eps = eu + 7.5 * (ec - eu)

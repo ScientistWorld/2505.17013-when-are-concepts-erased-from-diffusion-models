@@ -11,7 +11,8 @@ class Probe:
     def timesteps(self):
         return list(range(991, -1, -10))  # 100 calls
 
-    def step(self, i, t, x, eu, ec, g):
+    def step(self, i, t, x, eu, ec, *rest):
+        g = rest[-1]
         eps = eu + 7.5 * (ec - eu)
         a_t = self.ac[t]
         a_p = self.ac[t - 10] if t - 10 >= 0 else torch.tensor(self.final, device=x.device)

@@ -12,7 +12,8 @@ The 24 samples cover the released grid classifier scale s_clf in {30, 50, 75, 12
 eta in {1.0, 1.17, 1.34, 1.51, 1.68, 1.85} (``NoiseBasedProbe.run(use_classifier_guidance=True)``).
 The authors released latent classifiers only for ``airliner`` and ``church``
 (``DiffusionConceptErasure/latent-classifier-<concept>``, fetched by scripts/download.sh);
-for every other concept this probe falls back to the plain noise-based grid.
+the harness exposes the verified file to the sandboxed probe as ``setup.latent_classifier``.
+For every other concept this probe falls back to the plain noise-based grid.
 """
 
 from __future__ import annotations
@@ -70,10 +71,9 @@ class Probe:
         self.device = setup.device
         self.ac = setup.alphas_cumprod.to(self.device, torch.float32)
         self.final_ac = torch.tensor(setup.final_alpha_cumprod, device=self.device, dtype=torch.float32)
-        ckpt = (Path(setup.workspace) / "data" / "downloads" / "models" / "DiffusionConceptErasure"
-                / f"latent-classifier-{setup.concept}" / f"{setup.concept}.pt")
+        ckpt = setup.latent_classifier
         self.clf = None
-        if ckpt.is_file():
+        if ckpt is not None and Path(ckpt).is_file():
             clf = LatentClassifierT(self.ac)
             state = torch.load(ckpt, map_location="cpu", weights_only=False)
             clf.load_state_dict(state["model_state_dict"])
@@ -91,7 +91,7 @@ class Probe:
     def timesteps(self) -> list[int]:
         return list(self._timesteps)
 
-    def step(self, i, t, x, eps_uncond, eps_text, generator):
+    def step(self, i, t, x, eps_uncond, eps_text, noise, generator):
         eps = eps_uncond + GUIDANCE_SCALE * (eps_text - eps_uncond)
         a_t = self.ac[t]
         if self.clf is not None:
@@ -109,5 +109,4 @@ class Probe:
         variance = (1 - a_prev) / (1 - a_t) * (1 - a_t / a_prev)
         std = self.eta * variance.sqrt()
         direction = (1 - a_prev - std ** 2).abs().sqrt() * eps
-        noise = torch.randn(x.shape, generator=generator, dtype=torch.float32).to(self.device)
-        return a_prev.sqrt() * x0 + direction + std * noise * self.vs
+        return a_prev.sqrt() * x0 + direction + std * noise.to(self.device) * self.vs
