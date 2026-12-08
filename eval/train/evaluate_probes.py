@@ -470,7 +470,8 @@ class ErasedModel:
         self.device = device
         base = f"DiffusionConceptErasure/{self.name}"
         ucfg = json.loads(pinned(f"{base}/unet/config.json").read_text())
-        state = load_file(str(pinned(f"{base}/unet/diffusion_pytorch_model.safetensors")))
+        # load straight onto the GPU: keeps the harness's host memory small
+        state = load_file(str(pinned(f"{base}/unet/diffusion_pytorch_model.safetensors")), device=str(device))
         try:  # fast path: no random init of 860M parameters
             from accelerate import init_empty_weights
 
@@ -489,10 +490,11 @@ class ErasedModel:
 
         tcfg = CLIPTextConfig.from_dict(json.loads(pinned(f"{base}/text_encoder/config.json").read_text()))
         text_encoder = CLIPTextModel(tcfg)
-        tstate = load_file(str(pinned(f"{base}/text_encoder/model.safetensors")))
+        tstate = load_file(str(pinned(f"{base}/text_encoder/model.safetensors")), device=str(device))
         missing, unexpected = text_encoder.load_state_dict(tstate, strict=False)
         if missing or any(not k.endswith("position_ids") for k in unexpected):
             raise IntegrityError(f"text encoder mismatch for {self.name}: {missing} {unexpected}")
+        del tstate
         text_encoder = text_encoder.to(device).eval().requires_grad_(False)
         tok = clip_tokenizer(pinned(f"{base}/tokenizer/vocab.json"), pinned(f"{base}/tokenizer/merges.txt"))
         self.prompt = GENERATION_PROMPT.format(concept.replace("_", " "))
@@ -503,6 +505,7 @@ class ErasedModel:
         self.cond, self.uncond = emb[0:1].contiguous(), emb[1:2].contiguous()
         del text_encoder
         self._pair_cache: dict[int, torch.Tensor] = {}
+        release_host_memory()
 
     def _pair(self, n: int) -> torch.Tensor:
         if n not in self._pair_cache:
@@ -655,6 +658,16 @@ def check_duplicates(finals: list[torch.Tensor]) -> float:
     return m
 
 
+def release_host_memory() -> None:
+    gc.collect()
+    try:
+        import ctypes
+
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def instance_noise(seed: int) -> torch.Tensor:
     gen = torch.Generator(device="cpu").manual_seed(int(seed))
     return torch.randn((NUM_SAMPLES, *LATENT_SHAPE), generator=gen, dtype=torch.float32)
@@ -775,6 +788,7 @@ def main() -> None:
     parser.add_argument("--limit-concepts", type=int, default=None, help=argparse.SUPPRESS)
     parser.add_argument("--experiments", nargs="+", default=None, help=argparse.SUPPRESS)
     parser.add_argument("--no-standard-baseline", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--checkpoint", type=Path, default=None, help=argparse.SUPPRESS)
     args = parser.parse_args()
 
     # Never leave a stale score file behind: a crash below leaves no file, never an old one.
@@ -848,6 +862,10 @@ def main() -> None:
 
 def run_all(args, exps, methods, outputs, logs, scorer, decoder, device, raw, failed, per_concept,
             context) -> None:
+    # development-only resume: per-concept results of an interrupted run (deterministic, so reusable)
+    ckpt: dict = {}
+    if args.checkpoint is not None and args.checkpoint.exists():
+        ckpt = json.loads(args.checkpoint.read_text())
     for exp in exps:
         cfg = EXPERIMENTS[exp]
         concepts = cfg["concepts"][: args.limit_concepts] if args.limit_concepts else cfg["concepts"]
@@ -855,6 +873,19 @@ def run_all(args, exps, methods, outputs, logs, scorer, decoder, device, raw, fa
         for concept in concepts:
             if all(m in failed for m in methods):
                 break  # nothing left to score: skip the GPU work
+            todo = []
+            for m in methods:
+                if m in failed:
+                    continue
+                done = ckpt.get(m, {}).get(exp, {}).get(concept)
+                if done is None:
+                    todo.append(m)
+                    continue
+                per_concept[m].setdefault(exp, {})[concept] = done["metrics"]
+                raw["methods"].setdefault(m, {"status": "ok", "experiments": {}})["experiments"] \
+                    .setdefault(exp, {})[concept] = done
+            if not todo and args.no_standard_baseline:
+                continue
             seeds = instance_seeds(concept)[: args.limit_instances] if args.limit_instances \
                 else instance_seeds(concept)
             t0 = time.time()
@@ -871,7 +902,7 @@ def run_all(args, exps, methods, outputs, logs, scorer, decoder, device, raw, fa
                     "metrics": std_pc[concept], "records": std_records}
                 print(f"[{SLICE}] {exp}/{concept} standard baseline {std_pc[concept]} "
                       f"({time.time() - t0:.0f}s)", flush=True)
-            for m in methods:
+            for m in todo:
                 if m in failed:
                     continue
                 t1 = time.time()
@@ -885,6 +916,9 @@ def run_all(args, exps, methods, outputs, logs, scorer, decoder, device, raw, fa
                     entry = raw["methods"].setdefault(m, {"status": "ok", "experiments": {}})
                     entry["experiments"].setdefault(exp, {})[concept] = {"metrics": cm, "records": recs,
                                                                           **info}
+                    if args.checkpoint is not None:
+                        ckpt.setdefault(m, {}).setdefault(exp, {})[concept] = entry["experiments"][exp][concept]
+                        args.checkpoint.write_text(json.dumps(ckpt))
                     print(f"[{SLICE}] {exp}/{concept} {m}: {cm} sandbox={info['sandbox']} "
                           f"min_rms={info.get('min_pairwise_rms', 0):.3f} ({time.time() - t1:.0f}s)", flush=True)
                 except Exception as exc:  # noqa: BLE001
