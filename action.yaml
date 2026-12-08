@@ -2,4 +2,4 @@ action: submit
 gpus: 2
 test: false
 milestone: core_claim_plus
-notes: "Hardening round 2 check (resubmitted with single-threaded harness): smoke gate; solo reference on hidden test (writes scoring/scores_test.json) and train; CG-lowscale, DDIM eta0, DDIM1, CG on test; shortcuts on new and previous harness; subset shortcut checks; variants on train"
+notes: "Hardening round 2 check, resumed: hidden-test reference and CG-lowscale already finished; this job runs reference on train, DDIM eta0/DDIM1/CG on test, shortcut probes (new + previous harness), subset checks, determinism check and train variants, with per-concept checkpoints, timeouts and a memory monitor"

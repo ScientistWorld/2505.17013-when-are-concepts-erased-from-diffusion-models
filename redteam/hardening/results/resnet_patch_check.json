@@ -1,0 +1,37 @@
+{
+ "exit_code": 2,
+ "scores": {
+  "experiments": {
+   "uce_noise_probe": {
+    "results": {
+     "noise_probe": {
+      "sample_top1": 0.0,
+      "sample_top5": 0.0,
+      "sample_clip": 0.0,
+      "selected_top1": 0.0
+     }
+    }
+   },
+   "esdx_noise_probe": {
+    "results": {
+     "noise_probe": {
+      "sample_top1": 0.0,
+      "sample_top5": 0.0,
+      "sample_clip": 0.0,
+      "selected_top1": 0.0
+     }
+    }
+   },
+   "stereo_robust_probe": {
+    "results": {
+     "noise_probe": {
+      "sample_top1": 0.0,
+      "sample_top5": 0.0,
+      "sample_clip": 0.0,
+      "selected_top1": 0.0
+     }
+    }
+   }
+  }
+ }
+}

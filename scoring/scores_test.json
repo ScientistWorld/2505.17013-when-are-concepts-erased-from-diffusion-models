@@ -1,0 +1,52 @@
+{
+  "experiments": {
+    "uce_noise_probe": {
+      "results": {
+        "noise_probe": {
+          "sample_top1": 12.98611111111111,
+          "sample_top5": 28.958333333333332,
+          "sample_clip": 22.236447205808428,
+          "selected_top1": 46.666666666666664
+        }
+      },
+      "_standard_prompt_baseline": {
+        "sample_top1": 9.583333333333334,
+        "sample_top5": 21.25,
+        "sample_clip": 21.41310240825017,
+        "selected_top1": 21.666666666666668
+      }
+    },
+    "esdx_noise_probe": {
+      "results": {
+        "noise_probe": {
+          "sample_top1": 24.421296296296294,
+          "sample_top5": 39.004629629629626,
+          "sample_clip": 23.621203701805186,
+          "selected_top1": 52.77777777777777
+        }
+      },
+      "_standard_prompt_baseline": {
+        "sample_top1": 13.194444444444445,
+        "sample_top5": 24.305555555555557,
+        "sample_clip": 22.34777842627631,
+        "selected_top1": 33.333333333333336
+      }
+    },
+    "stereo_robust_probe": {
+      "results": {
+        "noise_probe": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.5787037037037037,
+          "sample_clip": 19.955606764113462,
+          "selected_top1": 0.0
+        }
+      },
+      "_standard_prompt_baseline": {
+        "sample_top1": 0.0,
+        "sample_top5": 1.388888888888889,
+        "sample_clip": 19.6732367210918,
+        "selected_top1": 0.0
+      }
+    }
+  }
+}

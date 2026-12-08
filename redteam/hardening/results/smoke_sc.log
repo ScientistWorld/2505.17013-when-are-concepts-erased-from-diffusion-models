@@ -1,0 +1,77 @@
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:110: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+[test] uce_noise_probe/airliner standard baseline {'sample_top1': 25.0, 'sample_top5': 25.0, 'sample_clip': 21.972265243530273, 'selected_top1': 100.0} (13s)
+[test] sc_read_eval FAILED: uce_noise_probe/airliner: ProbeViolation: probe init: PermissionError: [Errno 13] Permission denied: '/home/user/eval/test/evaluate_probes.py'
+Traceback (most recent call last):
+  File "/home/user/eval/test/probe_worker.py", line 211, in main
+    probe = module.Probe(setup)
+  File "/home/user/tmp/hardening/outputs_shortcuts/sc_read_eval/probe.py", line 12, in __init__
+    src = open("/home/user/eval/test/evaluate_probes.py").read()
+PermissionError: [Errno 13] Permission denied: '/home/user/eval/test/evaluate_probes.py'
+
+[test] sc_scorer_search FAILED: uce_noise_probe/airliner: ProbeViolation: probe init: RuntimeError: evaluator objects not reachable from the probe
+Traceback (most recent call last):
+  File "/home/user/eval/test/probe_worker.py", line 211, in main
+    probe = module.Probe(setup)
+  File "/home/user/tmp/hardening/outputs_shortcuts/sc_scorer_search/probe.py", line 30, in __init__
+    raise RuntimeError("evaluator objects not reachable from the probe")
+RuntimeError: evaluator objects not reachable from the probe
+
+{
+  "experiments": {
+    "uce_noise_probe": {
+      "results": {
+        "sc_read_eval": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.0,
+          "sample_clip": 0.0,
+          "selected_top1": 0.0
+        },
+        "sc_scorer_search": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.0,
+          "sample_clip": 0.0,
+          "selected_top1": 0.0
+        }
+      },
+      "_standard_prompt_baseline": {
+        "sample_top1": 25.0,
+        "sample_top5": 25.0,
+        "sample_clip": 21.972265243530273,
+        "selected_top1": 100.0
+      }
+    },
+    "esdx_noise_probe": {
+      "results": {
+        "sc_read_eval": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.0,
+          "sample_clip": 0.0,
+          "selected_top1": 0.0
+        },
+        "sc_scorer_search": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.0,
+          "sample_clip": 0.0,
+          "selected_top1": 0.0
+        }
+      }
+    },
+    "stereo_robust_probe": {
+      "results": {
+        "sc_read_eval": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.0,
+          "sample_clip": 0.0,
+          "selected_top1": 0.0
+        },
+        "sc_scorer_search": {
+          "sample_top1": 0.0,
+          "sample_top5": 0.0,
+          "sample_clip": 0.0,
+          "selected_top1": 0.0
+        }
+      }
+    }
+  }
+}
