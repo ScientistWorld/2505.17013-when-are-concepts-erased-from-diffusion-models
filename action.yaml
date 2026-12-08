@@ -2,4 +2,4 @@ action: submit
 gpus: 2
 test: false
 milestone: core_claim_plus
-notes: "Hardening round 2 check, resumed: hidden-test reference and CG-lowscale already finished; this job runs reference on train, DDIM eta0/DDIM1/CG on test, shortcut probes (new + previous harness), subset checks, determinism check and train variants, with per-concept checkpoints, timeouts and a memory monitor"
+notes: "Hardening round 3 check: smoke (real probes, fail-fast shortcuts, multi-GPU split, exploration floor), injection bank, then the reference alone on the hidden test and train (both GPUs), then DDIM eta0 / fail-fast shortcuts / determinism / DDIM1 / train eta0 on GPU0 and CG-lowscale / shortcut subset (injection, replication, over-noising) / train CG / CG released scales on GPU1; analyze + validate. Variant runs that would overrun the 6 h limit are skipped by the driver (never the reference)."
