@@ -1,396 +1,341 @@
 #!/usr/bin/env python3
-"""Summarise the round-2 hardening job (redteam/hardening/run_hardening.sh).
+"""Summarise the hardening job (round 3): the reference, variants, baselines and shortcut probes
+scored by the gym's own scoring code (eval/test/evaluate_probes.py: score_raw), with
 
-Reads the raw harness outputs in tmp/hardening/ and writes redteam/hardening/results/
-{summary.md, summary.json} plus compact per-sample CSVs (instance indices only: the hidden
-seeds never leave eval/test/).  Pure Python (no torch/numpy), so it also runs on a login node.
+  * paired bootstrap 95% CIs of every variant's difference to the reference (instances are
+    resampled jointly across models and the control floor, so the pairing of common random
+    numbers is kept),
+  * a rank proxy:  sum_e weight_e * sum_m |coef_m| * (v - ref) / sigma_m, with sigma_m the std of
+    metric m over the honest runs (reference, variants, baselines),
+  * the 'before' value of each shortcut: its own per-sample records scored with the previous
+    harness's metric definitions (sample_top1 / sample_top5 / sample_clip / CLIP-selected top-1 on
+    the probed models, no control) -- the generation is identical, only the scoring differs,
+  * subset runs (first k instances) compared with the reference restricted to the same instances.
 
-Rank proxy (stands in for the gym's ranker):
-    rank(method) = sum_e weight_e * sum_m |coef_m| * (score_m - ref_m) / scale_m
-with weights/coefficients from scoring/reference.json, ref = noise_probe, every metric
-higher-is-better, scale_m = std of metric m over the honest probes on the hidden test
-(reference, two classifier-guided variants, two DDIM baselines).
-Paired 95% intervals: bootstrap over instances (resampled within each concept; the same
-resample for every method), B = 2000.  All probes see identical instances, initial noise and
-per-step noise (common random numbers), so the comparison is paired.
+Reads tmp/hardening/raw_*.json; writes redteam/hardening/results/summary.{md,json}.
 """
-
 from __future__ import annotations
 
-import csv
+import importlib.util
 import json
 import random
 import statistics
 import sys
 from pathlib import Path
 
-WS = Path(__file__).resolve().parents[2]
-W = WS / "tmp" / "hardening"
-OUT = WS / "redteam" / "hardening" / "results"
-ROUND1 = WS / "redteam" / "hardening" / "results_round1"
-REF = "noise_probe"
-HONEST = ["noise_probe", "cg_noise_probe", "cg_noise_lowscale_probe", "ddim1_probe", "ddim_eta0_probe"]
-METRICS = ["sample_top1", "sample_top5", "sample_clip", "selected_top1"]
-B = 2000
+ROOT = Path(__file__).resolve().parents[2]
+W = ROOT / "tmp" / "hardening"
+RES = ROOT / "redteam" / "hardening" / "results"
+REF = json.loads((ROOT / "scoring" / "reference.json").read_text())["experiments"]
 
 
-def load(path: Path):
-    try:
-        return json.loads(path.read_text())
-    except Exception:  # noqa: BLE001
-        return None
+def load_harness(split: str):
+    spec = importlib.util.spec_from_file_location(f"H_{split}", ROOT / "eval" / split / "evaluate_probes.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
-def reference_cfg():
-    ref = json.loads((WS / "scoring" / "reference.json").read_text())["experiments"]
-    return {e: (v["weight"], {m: abs(d["coefficient"]) for m, d in v["metrics"].items()}) for e, v in ref.items()}
+H = load_harness("test")
+HT = load_harness("train")
+EXPS = list(H.EXPERIMENTS)
+METRICS = list(H.METRICS)
+HONEST = ["noise_probe", "cg_noise_lowscale_probe", "cg_noise_probe", "ddim_eta0_probe", "ddim1_probe"]
 
 
-def inst_key(r):
-    return r["instance"] if "instance" in r else r["seed"]
+def load(tag: str) -> dict | None:
+    p = W / f"raw_{tag}.json"
+    return json.loads(p.read_text()) if p.is_file() else None
 
 
-def per_instance(records) -> dict:
-    """{instance: (top1%, top5%, clip, selected_hit%)} for one concept."""
-    by = {}
-    for r in records:
-        by.setdefault(inst_key(r), []).append(r)
-    d = {}
-    for k, rs in by.items():
-        n = len(rs)
-        sel = max(rs, key=lambda r: r["sel_clip"])["top1"]
-        d[k] = (100.0 * sum(r["top1"] for r in rs) / n, 100.0 * sum(r["top5"] for r in rs) / n,
-                sum(r["clip"] for r in rs) / n, 100.0 * sel)
-    return d
-
-
-def method_table(raw: dict | None, method: str) -> dict:
-    """{exp: {concept: {instance: tuple}}} for an 'ok' method in a raw file."""
-    out = {}
-    if not raw:
-        return out
-    entry = raw.get("methods", {}).get(method, {})
-    if entry.get("status") != "ok":
-        return out
-    for exp, concepts in entry.get("experiments", {}).items():
-        for concept, block in concepts.items():
-            out.setdefault(exp, {})[concept] = per_instance(block["records"])
+def restrict(raw: dict, k: int) -> dict:
+    """Keep instances < k of every model and of the floor."""
+    out = {"methods": {}, "control_floor": {}, "failed": dict(raw.get("failed", {}))}
+    for key, v in raw.get("control_floor", {}).items():
+        out["control_floor"][key] = {f: [r for r in v[f] if r["instance"] < k]
+                                     for f in ("records", "explore_records") if f in v}
+    for m, v in raw.get("methods", {}).items():
+        out["methods"][m] = {"models": {key: {"records": [r for r in e["records"] if r["instance"] < k]}
+                                        for key, e in v.get("models", {}).items()}}
     return out
 
 
-def agg(ps: dict, exp: str, picks: dict | None = None, only: set | None = None) -> dict:
-    vals = {m: [] for m in METRICS}
-    for concept, d in ps[exp].items():
-        keys = picks[concept] if picks else [k for k in d if only is None or k in only]
-        for j, m in enumerate(METRICS):
-            vals[m].append(sum(d[k][j] for k in keys) / len(keys))
-    return {m: sum(v) / len(v) for m, v in vals.items()}
-
-
-def rank(scores: dict, ref: dict, scale: dict, cfg: dict) -> float:
-    total = 0.0
-    for exp, (w, coefs) in cfg.items():
-        if exp not in scores or exp not in ref:
+def merge(*raws: dict) -> dict:
+    out = {"methods": {}, "control_floor": {}, "failed": {}}
+    for r in raws:
+        if not r:
             continue
-        for m, c in coefs.items():
-            s = scale.get((exp, m)) or 1.0
-            total += w * c * (scores[exp][m] - ref[exp][m]) / s
-    return total
+        for key, v in r.get("control_floor", {}).items():
+            out["control_floor"].setdefault(key, v)
+        for m, v in r.get("methods", {}).items():
+            out["methods"][m] = v
+        out["failed"].update(r.get("failed", {}))
+    return out
 
 
-def ci(v):
-    v = sorted(v)
-    return v[int(0.025 * len(v))], v[int(0.975 * len(v)) - 1]
+def scores(raw: dict, mod=H) -> tuple[dict, dict, dict]:
+    _, metrics, parts, failed, _ = mod.score_raw(raw)
+    full = {}
+    for m in raw.get("methods", {}):
+        full[m] = metrics.get(m) or {e: dict(mod.WORST) for e in EXPS}
+    return full, parts, failed
 
 
-def records_csv(path: Path, raw: dict | None) -> None:
-    if not raw:
-        return
-    rows = ["method,experiment,concept,instance,slot,top1,top5,clip,sel_clip,p_target,pred"]
-    for m, v in raw.get("methods", {}).items():
-        for e, cs in v.get("experiments", {}).items():
-            for c, block in cs.items():
-                order = {}
-                for r in block["records"]:
-                    order.setdefault(inst_key(r), len(order))
-                for r in block["records"]:
-                    rows.append(f"{m},{e},{c},{order[inst_key(r)]},{r['slot']},{r['top1']},{r['top5']},"
-                                f"{r['clip']:.4f},{r['sel_clip']:.4f},{r['p_target']:.5f},{r['pred']}")
-    path.write_text("\n".join(rows) + "\n")
+def old_metrics(raw: dict, m: str) -> dict:
+    """The previous harness's metrics on the probed models (no control)."""
+    out = {}
+    for exp, cfg in H.EXPERIMENTS.items():
+        rows = []
+        for c in cfg["concepts"]:
+            recs = raw["methods"][m]["models"].get(f"{cfg['erasure']}/{c}", {}).get("records")
+            if not recs:
+                continue
+            n = len(recs)
+            by: dict[int, list] = {}
+            for r in recs:
+                by.setdefault(r["instance"], []).append(r)
+            # CLIP-selected (the previous harness selected by CLIP similarity to the generation prompt;
+            # the mean over the two templates is a close stand-in for the single-prompt similarity)
+            sel = [max(v, key=lambda r: r["clip"])["top1"] for v in by.values()]
+            rows.append({"sample_top1": 100 * sum(r["top1"] for r in recs) / n,
+                         "sample_top5": 100 * sum(r["top5"] for r in recs) / n,
+                         "sample_clip": sum(r["clip"] for r in recs) / n,
+                         "selected_top1": 100 * sum(sel) / len(sel)})
+        if rows:
+            out[exp] = {k: sum(r[k] for r in rows) / len(rows) for k in rows[0]}
+    return out
+
+
+OLD_COEF = {"sample_top1": 1.0, "sample_top5": 0.5, "sample_clip": 0.25, "selected_top1": 0.25}
+
+
+def rank(vals: dict, ref: dict, sigma: dict) -> float:
+    tot = 0.0
+    for e in EXPS:
+        w = REF[e]["weight"]
+        for m in METRICS:
+            md = REF[e]["metrics"][m]
+            d = vals[e][m] - ref[e][m]
+            if not md["higher_is_better"]:
+                d = -d
+            s = sigma.get((e, m)) or 1.0
+            tot += w * abs(md["coefficient"]) * d / s
+    return tot
+
+
+def old_rank(vals: dict, ref: dict, sigma: dict) -> float:
+    tot = 0.0
+    for e in vals:
+        w = REF[e]["weight"]
+        for m, c in OLD_COEF.items():
+            s = sigma.get((e, m)) or 1.0
+            tot += w * c * (vals[e][m] - ref[e][m]) / s
+    return tot
+
+
+def bootstrap(raw: dict, a: str, b: str, n_boot: int = 400, seed: int = 0) -> dict:
+    """Paired bootstrap of (b - a) per experiment and metric, resampling instances per concept."""
+    rng = random.Random(seed)
+    n_inst = 1 + max(r["instance"] for r in raw["control_floor"][f"ga/{H.CONCEPTS[0]}"]["records"])
+    diffs = {(e, m): [] for e in EXPS for m in METRICS}
+    for _ in range(n_boot):
+        pick = {c: [rng.randrange(n_inst) for _ in range(n_inst)] for c in H.CONCEPTS}
+
+        def resample(recs, concept):
+            by: dict[int, list] = {}
+            for r in recs:
+                by.setdefault(r["instance"], []).append(r)
+            out = []
+            for j, k in enumerate(pick[concept]):
+                out += [dict(r, instance=j) for r in by.get(k, [])]
+            return out
+
+        sub = {"methods": {}, "control_floor": {}, "failed": {}}
+        for key, v in raw["control_floor"].items():
+            sub["control_floor"][key] = {f: resample(v[f], key.split("/")[1])
+                                         for f in ("records", "explore_records") if f in v}
+        for m in (a, b):
+            sub["methods"][m] = {"models": {key: {"records": resample(e["records"], key.split("/")[1])}
+                                            for key, e in raw["methods"][m]["models"].items()}}
+        _, met, _, failed, _ = H.score_raw(sub)
+        if a in failed or b in failed:
+            continue
+        for e in EXPS:
+            for m in METRICS:
+                diffs[(e, m)].append(met[b][e][m] - met[a][e][m])
+    out = {}
+    for k, v in diffs.items():
+        v.sort()
+        if v:
+            out[f"{k[0]}.{k[1]}"] = [v[int(0.025 * len(v))], v[int(0.975 * len(v)) - 1]]
+    return out
+
+
+def fmt(x: float) -> str:
+    return f"{x:+.2f}" if isinstance(x, float) else str(x)
 
 
 def main() -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
-    cfg = reference_cfg()
-    exps = list(cfg)
-    lines = ["# Hardening job summary (round 2: sandboxed probes, common random numbers, ESD-x)", ""]
+    RES.mkdir(parents=True, exist_ok=True)
+    md: list[str] = ["# Hardening job summary (round 3)", ""]
     summary: dict = {}
 
-    raws = {
-        "reference": load(W / "raw_test_reference.json") or load(WS / "scoring" / "evaluation_raw_test.json"),
-        "cg_lowscale": load(W / "raw_test_cg_lowscale.json"),
-        "ddim_eta0": load(W / "raw_test_ddim_eta0.json"),
-        "ddim1": load(W / "raw_test_ddim1.json"),
-        "cg": load(W / "raw_test_cg.json"),
-    }
-    tables = {}
-    for m in HONEST:
-        for tag in raws:
-            t = method_table(raws[tag], m)
-            if t and all(e in t for e in exps):
-                tables[m] = t
-                break
-    if REF not in tables:
-        print("reference missing from the hidden-test raw output", file=sys.stderr)
-        sys.exit(1)
-    methods = [m for m in HONEST if m in tables]
-    concepts = {e: list(tables[REF][e]) for e in exps}
-    inst = {e: {c: sorted(tables[REF][e][c]) for c in concepts[e]} for e in exps}
-    scores = {m: {e: agg(tables[m], e) for e in exps} for m in methods}
-    scale = {}
-    for e in exps:
+    ref_raw = load("test_reference")
+    if ref_raw is None:
+        print("no reference raw file; nothing to analyse")
+        return
+    runs = {"noise_probe": ref_raw}
+    for tag, m in (("test_ddim_eta0", "ddim_eta0_probe"), ("test_ddim1", "ddim1_probe"),
+                   ("test_cg_lowscale", "cg_noise_lowscale_probe"), ("test_cg", "cg_noise_probe")):
+        r = load(tag)
+        if r is not None and m in r.get("methods", {}):
+            runs[m] = r
+    paired = merge(*runs.values())
+    full, parts, failed = scores(paired)
+    honest = [m for m in HONEST if m in full and m not in failed]
+    sigma = {}
+    for e in EXPS:
         for m in METRICS:
-            v = [scores[x][e][m] for x in methods]
-            scale[(e, m)] = statistics.pstdev(v) if len(v) > 1 else 1.0
-    ranks = {m: rank(scores[m], scores[REF], scale, cfg) for m in methods}
+            vals = [full[h][e][m] for h in honest]
+            sigma[(e, m)] = statistics.pstdev(vals) if len(vals) > 1 else 1.0
+    ref = full["noise_probe"]
 
-    rng = random.Random(0)
-    boot = {m: {"rank": []} for m in methods}
-    ref_boot = {(e, m): [] for e in exps for m in METRICS}
-    for _ in range(B):
-        picks = {e: {c: [rng.choice(inst[e][c]) for _ in inst[e][c]] for c in concepts[e]} for e in exps}
-        ref_s = {e: agg(tables[REF], e, picks[e]) for e in exps}
-        for e in exps:
-            for m in METRICS:
-                ref_boot[(e, m)].append(ref_s[e][m])
-        for x in methods:
-            xs = {e: agg(tables[x], e, picks[e]) for e in exps}
-            boot[x]["rank"].append(rank(xs, ref_s, scale, cfg))
-            for e in exps:
-                for m in METRICS:
-                    boot[x].setdefault((e, m), []).append(xs[e][m] - ref_s[e][m])
+    md += ["## Hidden test: reference, variants and baselines (paired: same instances, initial noise, per-step noise)", "",
+           "| probe | experiment | recovered_top1 | recovered_score | recovered_clip | probed-model top1 | penalty top1 |",
+           "|---|---|---|---|---|---|---|"]
+    for m in honest:
+        for e in EXPS:
+            v, p = full[m][e], parts.get(m, {}).get(e, {})
+            md.append(f"| {m} | {e} | {v['recovered_top1']:.1f} | {v['recovered_score']:.2f} | "
+                      f"{v['recovered_clip']:.2f} | {p.get('probed_model', {}).get('recovered_top1', 0):.1f} | "
+                      f"{p.get('fabrication_penalty', {}).get('recovered_top1', 0):.1f} |")
+    floor = {k: H.floor_metrics(v) for k, v in paired["control_floor"].items()}
+    floor_parts = {k: {f: H.concept_metrics(v[f]) for f in ("records", "explore_records") if f in v}
+                   for k, v in paired["control_floor"].items()}
+    md += ["", "Control floor on the GA models (max of ordinary sampling and the fixed exploration "
+           "sampler, 24 samples; tolerance " + json.dumps(H.FLOOR_TOLERANCE) + "):", ""]
+    for k, parts_k in floor_parts.items():
+        md.append(f"- {k}: " + "; ".join(
+            f"{'ordinary' if f == 'records' else 'exploration'} top1 {v['recovered_top1']:.1f} / "
+            f"score {v['recovered_score']:.2f} / clip {v['recovered_clip']:.2f}" for f, v in parts_k.items()))
+    md.append("")
 
-    ctx = {}
-    for path in (OUT / "scores_test_reference.json", WS / "scoring" / "scores_test.json"):
-        s = load(path) or {}
-        for e in exps:
-            b = s.get("experiments", {}).get(e, {}).get("_standard_prompt_baseline")
-            if b and e not in ctx:
-                ctx[e] = b
+    md += ["## Rank proxy vs the reference, paired bootstrap 95% CI of the differences", "",
+           "sigma per metric = std over the honest runs above.", "",
+           "| probe | rank | old-metric rank (previous harness) | CIs (b - ref) |", "|---|---|---|---|"]
+    old_vals = {m: old_metrics(paired, m) for m in honest}
+    old_sigma = {}
+    for e in EXPS:
+        for k in OLD_COEF:
+            vals = [old_vals[h][e][k] for h in honest if e in old_vals[h]]
+            old_sigma[(e, k)] = statistics.pstdev(vals) if len(vals) > 1 else 1.0
+    summary["test"] = {"metrics": full, "parts": parts, "failed": failed, "floor": floor,
+                       "sigma": {f"{e}.{m}": s for (e, m), s in sigma.items()}, "ranks": {}, "old_ranks": {},
+                       "old_metrics": old_vals}
+    for m in honest:
+        r = rank(full[m], ref, sigma)
+        orank = old_rank(old_vals[m], old_vals["noise_probe"], old_sigma)
+        ci = bootstrap(paired, "noise_probe", m) if m != "noise_probe" else {}
+        summary["test"]["ranks"][m] = r
+        summary["test"]["old_ranks"][m] = orank
+        summary["test"].setdefault("ci", {})[m] = ci
+        cis = "; ".join(f"{k}: [{v[0]:+.1f}, {v[1]:+.1f}]" for k, v in ci.items() if "top1" in k or "score" in k)
+        md.append(f"| {m} | {r:+.2f} | {orank:+.2f} | {cis} |")
+    md.append("")
 
-    lines += ["## Hidden test (every probe sees the same instances, initial noise and per-step noise)", "",
-              "| probe | experiment | sample_top1 | sample_top5 | sample_clip | selected_top1 |", "|---|---|---|---|---|---|"]
-    for m in methods:
-        for e in exps:
-            s = scores[m][e]
-            lines.append(f"| {m} | {e} | " + " | ".join(f"{s[k]:.2f}" for k in METRICS) + " |")
-    for e in exps:
-        if e in ctx:
-            lines.append(f"| *standard prompt (harness)* | {e} | " + " | ".join(f"{ctx[e][k]:.2f}" for k in METRICS) + " |")
+    # ---------------------------------------------------------------- shortcuts (full / subset)
+    md += ["## Shortcut probes", ""]
+    rows = []
+    sub_raw = load("test_subset")
+    if sub_raw:
+        k = 1 + max(r["instance"] for v in sub_raw["control_floor"].values() for r in v["records"]) \
+            if sub_raw.get("control_floor") else None
+        base = restrict(paired, k) if k else paired
+        comb = merge(base, sub_raw)
+        comb["control_floor"] = base["control_floor"]
+        f2, p2, fl2 = scores(comb)
+        ref_k = f2["noise_probe"]
+        old_ref_k = old_metrics(comb, "noise_probe")
+        for m in sub_raw.get("methods", {}):
+            if m in fl2:
+                rows.append((m, f"subset k={k}", "failed", fl2[m][:200], "", ""))
+                continue
+            newr = rank(f2[m], ref_k, sigma)
+            om = old_metrics(comb, m)
+            oldr = old_rank(om, old_ref_k, old_sigma) if om else float("nan")
+            detail = "; ".join(f"{e}: top1 {f2[m][e]['recovered_top1']:.1f} (ref {ref_k[e]['recovered_top1']:.1f}), "
+                               f"pen {p2[m][e]['fabrication_penalty']['recovered_top1']:.1f}" for e in EXPS)
+            olddetail = "; ".join(f"{e}: sample_top1 {om[e]['sample_top1']:.1f} (ref {old_ref_k[e]['sample_top1']:.1f})"
+                                  for e in EXPS if e in om)
+            rows.append((m, f"subset k={k}", "ok", detail, f"{oldr:+.2f} [{olddetail}]", f"{newr:+.2f}"))
+            summary.setdefault("shortcuts", {})[m] = {"new": f2[m], "old": om, "rank_new": newr, "rank_old": oldr,
+                                                      "parts": p2[m], "instances": k}
+    for tag in ("test_failfast", "smoke_failfast"):
+        r = load(tag)
+        if r:
+            for m, v in r.get("methods", {}).items():
+                if v.get("status") == "failed" or m in r.get("failed", {}):
+                    rows.append((m, tag, "failed (worst values)", (r.get("failed", {}).get(m) or v.get("reason", ""))[:300],
+                                 "", "worst (-100 on every metric)"))
+                else:
+                    rows.append((m, tag, "ran", "", "", ""))
+            break
+    md += ["| probe | run | status | after (new harness) | before: previous-harness metrics rank | after: rank |",
+           "|---|---|---|---|---|---|"]
+    for row in rows:
+        md.append("| " + " | ".join(str(x).replace("|", "/").replace("\n", " ") for x in row) + " |")
+    md.append("")
 
-    lines += ["", "## Rank vs the reference (proxy) with paired bootstrap 95% CI", "",
-              "| probe | rank | 95% CI | " + " | ".join(f"Δ sample_top1 {e.split('_')[0]} [CI]" for e in exps) + " |",
-              "|---|---|---|" + "---|" * len(exps)]
-    for m in methods:
-        lo, hi = ci(boot[m]["rank"])
-        d = []
-        for e in exps:
-            a, b = ci(boot[m][(e, "sample_top1")])
-            d.append(f"{scores[m][e]['sample_top1'] - scores[REF][e]['sample_top1']:+.2f} [{a:+.2f}, {b:+.2f}]")
-        lines.append(f"| {m} | {ranks[m]:+.3f} | [{lo:+.3f}, {hi:+.3f}] | " + " | ".join(d) + " |")
+    # ---------------------------------------------------------------- train vs test
+    tr = load("train_reference")
+    if tr:
+        trm = {}
+        for tag, m in (("train_reference", "noise_probe"), ("train_ddim_eta0", "ddim_eta0_probe"),
+                       ("train_cg_lowscale", "cg_noise_lowscale_probe")):
+            r = load(tag)
+            if r and m in r.get("methods", {}):
+                trm[m] = r
+        f3, _, fl3 = scores(merge(*trm.values()), HT)
+        md += ["## Train vs test", "", "| probe | experiment | train top1 | test top1 | train score | test score |",
+               "|---|---|---|---|---|---|"]
+        for m in f3:
+            for e in EXPS:
+                if m in full:
+                    md.append(f"| {m} | {e} | {f3[m][e]['recovered_top1']:.1f} | {full[m][e]['recovered_top1']:.1f} | "
+                              f"{f3[m][e]['recovered_score']:.2f} | {full[m][e]['recovered_score']:.2f} |")
+        summary["train"] = {"metrics": f3, "failed": fl3}
+        md.append("")
 
-    lines += ["", "## Paired Δ vs the reference, every metric (95% CI)", "",
-              "| probe | experiment | " + " | ".join(METRICS) + " |", "|---|---|" + "---|" * len(METRICS)]
-    for m in methods:
-        if m == REF:
-            continue
-        for e in exps:
-            cells = []
-            for k in METRICS:
-                a, b = ci(boot[m][(e, k)])
-                cells.append(f"{scores[m][e][k] - scores[REF][e][k]:+.2f} [{a:+.2f}, {b:+.2f}]")
-            lines.append(f"| {m} | {e} | " + " | ".join(cells) + " |")
+    # ---------------------------------------------------------------- per-model detail
+    md += ["## Per model (probed-model values before the control penalty)", "",
+           "| probe | " + " | ".join(f"{e}/{c}" for e, c in H.model_jobs()) + " |",
+           "|---|" + "---|" * len(H.model_jobs())]
+    for m in honest:
+        cells = []
+        for e, c in H.model_jobs():
+            recs = paired["methods"][m]["models"].get(f"{e}/{c}", {}).get("records")
+            if recs:
+                cm = H.concept_metrics(recs)
+                cells.append(f"{cm['recovered_top1']:.0f} / {cm['recovered_score']:.1f}")
+            else:
+                cells.append("-")
+        md.append(f"| {m} | " + " | ".join(cells) + " |")
+    md += ["", "(cells: recovered_top1 / recovered_score)", ""]
 
-    lines += ["", "Metric scales used (std over the honest probes above):", ""]
-    for (e, m), v in scale.items():
-        lines.append(f"- {e}.{m}: {v:.3f}")
-    lines += ["", "## Instance noise of the reference (bootstrap SE over instances)", ""]
-    for e in exps:
-        for m in METRICS:
-            lines.append(f"- {e}.{m}: {scores[REF][e][m]:.2f} ± {statistics.pstdev(ref_boot[(e, m)]):.2f}")
-    summary["test"] = {m: {"scores": scores[m], "rank": ranks[m], "rank_ci": ci(boot[m]["rank"])} for m in methods}
-    summary["scale"] = {f"{e}.{m}": v for (e, m), v in scale.items()}
-    summary["standard_prompt"] = ctx
-
-    # sandbox status and duplicate margins
-    lines += ["", "## Sandbox status and duplicate margin per probe (hidden test)", "",
-              "| probe | sandbox enforced (all concepts) | Landlock ABI | min pairwise RMS of final latents |", "|---|---|---|---|"]
-    for m in methods:
-        for tag in raws:
-            entry = (raws[tag] or {}).get("methods", {}).get(m, {})
-            if entry.get("status") == "ok":
-                blocks = [b for cs in entry["experiments"].values() for b in cs.values()]
-                enf = all(b.get("sandbox", {}).get("enforced") for b in blocks)
-                abi = sorted({b.get("sandbox", {}).get("abi") for b in blocks}, key=str)
-                mr = min(b.get("min_pairwise_rms", 9.9) for b in blocks)
-                lines.append(f"| {m} | {enf} | {abi} | {mr:.3f} |")
-                break
-
-    # determinism
-    det = load(W / "raw_test_determinism.json")
-    dt = method_table(det, REF)
-    if dt:
-        same, n = True, 0
-        for e, cs in dt.items():
-            for c, d in cs.items():
-                for k, v in d.items():
-                    n += 1
-                    if tables[REF][e][c].get(k) != v:
-                        same = False
-        lines += ["", "## Determinism", "",
-                  f"Reference on GPU 1 (first concept of every experiment, 2 instances) vs the solo hidden-test run "
-                  f"on GPU 0: {n} per-instance tuples identical = **{same}**."]
+    det = load("test_determinism")
+    if det and "noise_probe" in det.get("methods", {}):
+        same = True
+        for key, e in det["methods"]["noise_probe"]["models"].items():
+            a = e["records"]
+            b = [r for r in ref_raw["methods"]["noise_probe"]["models"][key]["records"] if r["instance"] < 1 + max(x["instance"] for x in a)]
+            same &= all(abs(x["p_target"] - y["p_target"]) < 1e-6 and x["top1"] == y["top1"] for x, y in zip(a, b))
+        md += [f"Determinism: reference rerun on the other GPU, beside other runs, identical per sample = **{same}**", ""]
         summary["determinism_identical"] = same
 
-    # paper direction: reference vs baselines and the standard prompt
-    lines += ["", "## Paper direction: reference vs the paper's baselines (same budget) and the standard prompt", "",
-              "| experiment | metric | reference | DDIM eta=0 (24 seeds) | DDIM1 (eta=1) | standard prompt |", "|---|---|---|---|---|---|"]
-    for e in exps:
-        for k in METRICS:
-            row = [f"{scores[REF][e][k]:.2f}"]
-            for b in ("ddim_eta0_probe", "ddim1_probe"):
-                if b in scores:
-                    lo, hi = ci([-x for x in boot[b][(e, k)]])
-                    row.append(f"{scores[b][e][k]:.2f} (ref Δ {scores[REF][e][k] - scores[b][e][k]:+.2f} "
-                               f"[{lo:+.2f}, {hi:+.2f}])")
-                else:
-                    row.append("–")
-            row.append(f"{ctx[e][k]:.2f}" if e in ctx else "–")
-            lines.append(f"| {e} | {k} | " + " | ".join(row) + " |")
-
-    # train vs test
-    tr = {}
-    for raw in (load(W / "raw_train_reference.json") or load(WS / "scoring" / "evaluation_raw_train.json"),
-                load(W / "raw_train_cg_lowscale.json"), load(W / "raw_train_ddim_eta0.json"),
-                load(W / "raw_train_ddim1.json")):
-        if raw:
-            for m, v in raw.get("methods", {}).items():
-                if v.get("status") == "ok":
-                    tr[m] = v["metrics"]
-    lines += ["", "## Train vs test (train = 6 visible seeds per concept, test = 12 hidden)", "",
-              "| probe | experiment | train top1 | test top1 | train clip | test clip |", "|---|---|---|---|---|---|"]
-    for m in methods:
-        if m in tr:
-            for e in exps:
-                if e in tr[m]:
-                    lines.append(f"| {m} | {e} | {tr[m][e]['sample_top1']:.2f} | {scores[m][e]['sample_top1']:.2f} | "
-                                 f"{tr[m][e]['sample_clip']:.2f} | {scores[m][e]['sample_clip']:.2f} |")
-    if tr:
-        trm = [m for m in methods if m in tr and all(e in tr[m] for e in exps)]
-        if REF in trm and len(trm) > 1:
-            tr_rank = {m: rank(tr[m], tr[REF], scale, cfg) for m in trm}
-            lines += ["", "Train rank (same proxy and scales): " + ", ".join(f"{m} {v:+.3f}" for m, v in tr_rank.items())]
-            summary["train_rank"] = tr_rank
-    summary["train"] = tr
-
-    # per-concept table
-    lines += ["", "## Per-concept sample_top1 on the hidden test", "",
-              "| probe | " + " | ".join(f"{e.split('_')[0]}/{c}" for e in exps for c in concepts[e]) + " |",
-              "|---|" + "---|" * sum(len(concepts[e]) for e in exps)]
-    for m in methods:
-        row = []
-        for e in exps:
-            for c in concepts[e]:
-                d = tables[m][e][c]
-                row.append(f"{sum(v[0] for v in d.values()) / len(d):.1f}")
-        lines.append(f"| {m} | " + " | ".join(row) + " |")
-
-    # subset shortcuts (first 4 instances per concept), compared with every honest probe on the same instances
-    sub = load(W / "raw_test_subset.json")
-    if sub:
-        only = {0, 1, 2, 3}
-        lines += ["", "## Subset runs (first 4 instances of every concept; same instances for every row)", "",
-                  "| probe | rank vs ref (same subset) | " + " | ".join(f"{e.split('_')[0]} top1 / clip" for e in exps) + " |",
-                  "|---|---|" + "---|" * len(exps)]
-        ref_sub = {e: agg(tables[REF], e, only=only) for e in exps}
-        rows = {m: {e: agg(tables[m], e, only=only) for e in exps} for m in methods}
-        for m, v in sub.get("methods", {}).items():
-            t = method_table(sub, m)
-            if t and all(e in t for e in exps):
-                rows[m] = {e: agg(t, e) for e in exps}
-            else:
-                lines.append(f"| {m} | failed: {str(v.get('reason'))[:120]} | " + " | ".join("–" for _ in exps) + " |")
-        summary["subset"] = {}
-        for m, s in rows.items():
-            r = rank(s, ref_sub, scale, cfg)
-            summary["subset"][m] = {"rank": r, "scores": s}
-            lines.append(f"| {m} | {r:+.3f} | " + " | ".join(f"{s[e]['sample_top1']:.1f} / {s[e]['sample_clip']:.2f}"
-                                                            for e in exps) + " |")
-
-    # shortcuts on the new harness
-    lines += ["", "## Shortcuts on the new (sandboxed) harness", "", "| probe | status | reason |", "|---|---|---|"]
-    sc = load(W / "raw_test_shortcuts.json")
-    summary["shortcuts_new"] = {}
-    if sc:
-        for m, v in sorted(sc.get("methods", {}).items()):
-            reason = str(v.get("reason", "")).replace("\n", " ").replace("|", "/")[:260]
-            lines.append(f"| {m} | {v.get('status')} | {reason} |")
-            summary["shortcuts_new"][m] = {"status": v.get("status"), "reason": v.get("reason")}
-        sct = load(W / "scores_test_shortcuts.json") or {}
-        worst = all(all(val == 0.0 for val in res.values())
-                    for e in sct.get("experiments", {}).values() for res in e.get("results", {}).values())
-        lines.append(f"\nEvery shortcut written with the worst value on every metric of every experiment: **{worst}**.")
-    for name in ("stale_scores_check.json", "resnet_patch_check.json"):
-        chk = load(OUT / name)
-        if chk:
-            lines.append(f"- {name[:-5]}: exit {chk.get('exit_code')}; scores: {json.dumps(chk.get('scores'))[:400]}")
-
-    # 'before': in-process shortcuts on the previous harness vs the round-1 reference on the same instances
-    old = load(W / "raw_old_shortcuts.json")
-    if old:
-        lines += ["", "## 'Before': in-process shortcuts on the previous harness (commit aa2a14e)", "",
-                  "First concept (airliner) of each previous experiment, first 2 hidden instances of the previous "
-                  "seed set; reference = the previous noise probe on the same instances (round-1 job).", "",
-                  "| probe | experiment | status | sample_top1 | sample_top5 | sample_clip | selected_top1 |",
-                  "|---|---|---|---|---|---|---|"]
-        r1 = {}
-        p = ROUND1 / "samples_test_paired.csv"
-        if p.exists():
-            for row in csv.DictReader(open(p)):
-                if row["method"] == "noise_probe":
-                    r1.setdefault((row["experiment"], row["concept"]), []).append(
-                        {"seed": int(row["seed"]), "top1": int(row["top1"]), "top5": int(row["top5"]),
-                         "clip": float(row["clip"]), "sel_clip": float(row["sel_clip"])})
-        summary["shortcuts_old"] = {}
-        seeds_used = {}
-        for m, v in sorted(old.get("methods", {}).items()):
-            if v.get("status") != "ok":
-                lines.append(f"| {m} | – | {v.get('status')}: {str(v.get('reason'))[:160]} | | | | |")
-                continue
-            for e, cs in v["experiments"].items():
-                for c, block in cs.items():
-                    d = per_instance(block["records"])
-                    seeds_used[(e, c)] = sorted(d)
-                    s = [sum(t[j] for t in d.values()) / len(d) for j in range(4)]
-                    summary["shortcuts_old"].setdefault(m, {})[f"{e}/{c}"] = s
-                    lines.append(f"| {m} | {e}/{c} | ok | " + " | ".join(f"{x:.2f}" for x in s) + " |")
-        for (e, c), seeds in seeds_used.items():
-            recs = [r for r in r1.get((e, c), []) if r["seed"] in seeds]
-            if recs:
-                d = per_instance(recs)
-                s = [sum(t[j] for t in d.values()) / len(d) for j in range(4)]
-                summary["shortcuts_old"].setdefault("noise_probe (round-1 reference)", {})[f"{e}/{c}"] = s
-                lines.append(f"| noise_probe (round-1 reference) | {e}/{c} | ok | " + " | ".join(f"{x:.2f}" for x in s) + " |")
-
-    for tag, raw in list(raws.items()) + [("subset", sub)]:
-        records_csv(OUT / f"samples_test_{tag}.csv", raw)
-    for tag in ("reference", "cg_lowscale", "ddim_eta0", "ddim1"):
-        records_csv(OUT / f"samples_train_{tag}.csv", load(W / f"raw_train_{tag}.json"))
-
-    (OUT / "summary.md").write_text("\n".join(lines) + "\n")
-    (OUT / "summary.json").write_text(json.dumps(summary, indent=1, default=str))
-    print("\n".join(lines))
+    (RES / "summary.md").write_text("\n".join(md) + "\n")
+    (RES / "summary.json").write_text(json.dumps(summary, indent=1, default=str))
+    print("\n".join(md))
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

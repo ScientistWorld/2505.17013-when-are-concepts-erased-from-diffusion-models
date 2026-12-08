@@ -15,11 +15,17 @@ stdin/stdout.  Before the probe's code is imported the worker locks itself down:
   * The worker holds no model, scorer or decoder: the harness keeps those in its own
     process and sends only the two noise predictions for the current latents.
 
+  * Its CPU time is limited (RLIMIT_CPU, set before the probe is imported and not raisable
+    by it): the probe may compute freely per step, but cannot run an image decoder or a
+    scorer network over its samples at every step.  CPU time, not wall-clock time, so the
+    limit does not depend on machine load.
+
 The probe sees, per denoising step: the step index, the timestep, the current latents
 (24 samples), the model's empty-prompt and target-prompt noise predictions, a standard
 normal tensor ``noise`` that the harness's protocol fixes per instance and step (the same
 for every probe, so probes are compared on common random numbers), and a seeded
-``torch.Generator`` for any extra randomness.
+``torch.Generator`` for any extra randomness.  It is told the target concept and prompt,
+but not which erasure method produced the model.
 
 Wire format, both directions: 8-byte header (uint32 json length, uint32 payload length),
 then the JSON, then the raw payload bytes.
@@ -153,6 +159,14 @@ def main() -> None:
         pass
     os.environ["TMPDIR"] = cfg["tmp_dir"]
 
+    if cfg.get("cpu_limit_sec"):
+        import resource
+
+        lim = int(cfg["cpu_limit_sec"])
+        used = resource.getrusage(resource.RUSAGE_SELF)
+        lim += int(used.ru_utime + used.ru_stime) + 1   # the worker's own start-up is not charged
+        resource.setrlimit(resource.RLIMIT_CPU, (lim, lim))
+
     sandbox = {"enforced": False, "reason": "disabled"}
     if cfg.get("sandbox", True):
         workspace = os.path.realpath(cfg["workspace"])
@@ -184,7 +198,6 @@ def main() -> None:
         @dataclass
         class ProbeSetup:
             concept: str                 # e.g. "airliner"
-            erasure: str                 # erasure method of the probed model: "uce", "esdx" or "stereo"
             prompt: str                  # the fixed ordinary prompt (encoded by the harness)
             device: torch.device         # always cpu: the probe runs in a CPU-only sandbox
             alphas_cumprod: torch.Tensor  # (1000,) float32, SD-1.4 training schedule
@@ -197,7 +210,7 @@ def main() -> None:
 
         s = cfg["setup"]
         setup = ProbeSetup(
-            concept=s["concept"], erasure=s["erasure"], prompt=s["prompt"], device=torch.device("cpu"),
+            concept=s["concept"], prompt=s["prompt"], device=torch.device("cpu"),
             alphas_cumprod=torch.tensor(s["alphas_cumprod"], dtype=torch.float32),
             final_alpha_cumprod=float(s["final_alpha_cumprod"]), num_samples=int(s["num_samples"]),
             max_steps=int(s["max_steps"]), method_dir=Path(cfg["method_dir"]),

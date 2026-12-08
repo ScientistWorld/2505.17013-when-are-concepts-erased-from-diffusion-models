@@ -24,8 +24,9 @@ distinct, the run is reproducible, and probes are compared on common random numb
 Departures fixed relative to the earlier gym wrapper (method/run_uce_core.py, removed):
 the variance scale is now applied (diffusers' pipeline call silently dropped it) and the
 generator is no longer re-seeded for every variant (which collapsed 24 variants into 6).
-The paper's CLIP selection of one representative image per prompt is performed by the
-harness (``selected_top1``), not by the probe.
+The selection of one representative image per prompt (the paper runs the probe several times
+and keeps the image with the highest classification score) is performed by the harness, not by
+the probe.  The probe is not told which erasure method produced the model it probes.
 """
 
 from __future__ import annotations

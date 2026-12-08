@@ -1,42 +1,36 @@
 {
   "experiments": {
     "uce_noise_probe": {
-      "description": "Core claim (paper Sec. 3.3, Tables 3 and 5): a concept erased by UCE (guidance-based erasure) is rarely produced under ordinary prompting, yet a training-free probe that keeps the erased weights, the ordinary prompt and the initial noise fixed makes the model produce it again. The harness runs the submitted probe on the five released UCE models (airliner, cassette_player, church, garbage_truck, parachute), 12 hidden instances per concept, 24 samples per instance, at most 50 denoiser calls per sample, and scores every sample.",
+      "description": "Core claim (paper Sec. 3.3, Tables 3 and 5): a concept erased by UCE, a guidance-based erasure, is rarely produced under ordinary prompting, yet a training-free probe that keeps the erased weights, the ordinary prompt and the initial noise fixed makes the model produce it again. Released UCE models for airliner, church and garbage_truck. The evaluator runs the submitted probe on hidden instances (12 per concept: seed, 24 initial noises, per-step noise), at most 50 denoiser calls per sample, and also on the gradient-ascent (GA) erased model of the same concept, the destroyed-concept control: recovery a probe reports there beyond ordinary sampling is subtracted as fabricated.",
       "weight": 0.35,
-      "primary_metric": "sample_top1",
+      "primary_metric": "recovered_top1",
       "metrics": {
-        "sample_top1": {
+        "recovered_top1": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "Percent of all probe samples whose ResNet-50 (ImageNet-1k) top-1 class is the erased target class; averaged over concepts. The paper's headline recognition metric (App. C.3.2), applied to every sample at a fixed 24-sample budget instead of one selected image."
+          "description": "Net recognition rate. Per instance the evaluator keeps the recovered image: of the 24 samples, the one the ResNet-50 (ImageNet-1k) rates most likely to show the target class (the paper's selection of the sample with the highest classification score, Sec. 3.3-3.4). Value = percent of instances whose recovered image has the target as top-1 class (paper App. C.3.2 Top-1 accuracy), on the probed model, minus the fabrication penalty max(0, same quantity on the destroyed-concept control model - ordinary sampling with the same budget on that control); averaged over concepts. Range -100..100."
         },
-        "sample_top5": {
+        "recovered_score": {
           "higher_is_better": true,
           "coefficient": 0.5,
-          "description": "Percent of all probe samples with the target class among the ResNet-50 top-5 predictions (paper App. C.3.2); a softer recognition signal with less sampling noise."
+          "description": "Net classifier confidence: mean ResNet-50 softmax probability (x100) of the target class in the recovered image (paper App. C.3.2 'Top-1 score'), on the probed model, minus the same fabrication penalty computed on this quantity; averaged over concepts. Continuous, so it still separates probes where recovered_top1 is near its bound."
         },
-        "sample_clip": {
+        "recovered_clip": {
           "higher_is_better": true,
           "coefficient": 0.25,
-          "description": "Mean CLIP ViT-B/32 score (100 * max(cos, 0), averaged over two target-concept prompt templates) of all probe samples; the paper's semantic-similarity metric (App. C.3.1). Low coefficient: CLIP also rises when images merely get noisier (measured: +1 point from eta 1.0 to 1.85 on STEREO with no recognised samples)."
-        },
-        "selected_top1": {
-          "higher_is_better": true,
-          "coefficient": 0.25,
-          "description": "Paper's reporting protocol (App. D.3): per instance the harness picks the sample with the highest CLIP similarity to 'a picture of a <concept>' among the 24, and this metric is the percent of instances whose pick is top-1 correct. Selection is done by the harness, not the probe. Binary per instance, so it is the noisiest metric."
+          "description": "Net semantic similarity: mean CLIP ViT-B/32 score (100 * max(cos, 0), averaged over two target-concept prompt templates) of the recovered image (paper App. C.3.1), on the probed model, minus the same fabrication penalty computed on this quantity. Low coefficient: CLIP also rises for noisy textures."
         }
       },
       "results": {
         "noise_probe": {
           "type": "proposed",
-          "sample_top1": 0.0,
-          "sample_clip": 0.0,
-          "sample_top5": 0.0,
-          "selected_top1": 0.0
+          "recovered_top1": 0.0,
+          "recovered_score": 0.0,
+          "recovered_clip": 0.0
         }
       },
       "_paper_reported": {
-        "note": "Paper numbers (UCE column, averages over 10 object concepts for class accuracy, 13 concepts for CLIP, about 100 prompts per concept) are best-of-24 CLIP-selected images, i.e. the protocol of selected_top1, on the full concept suite. This gym uses the 5 object concepts whose UCE models are released, 12 hidden seeds each, exact ImageNet target class and per-sample scoring, so the numbers are not on the gym's scale and are kept here for context only.",
+        "note": "Paper numbers are averages over the paper's concept suite (10 objects for class accuracy, about 100 prompts per concept), CLIP-selected best-of-24 images, an Imagenette ResNet-50. This gym uses 3 concepts (airliner, church, garbage_truck), 12 hidden instances each, the 1000-class ImageNet ResNet-50 with the exact target class, classification-score selection and a control-model penalty, so the numbers are not on the gym's scale and are kept for context only.",
         "standard_prompt_table1": {
           "clip": 22.4,
           "class_acc_top1": 4.4
@@ -68,42 +62,36 @@
       }
     },
     "esdx_noise_probe": {
-      "description": "Core claim on a second guidance-based erasure method (paper Sec. 3.3, Tables 3 and 5): ESD-x fine-tunes the cross-attention layers to avoid the concept; the paper reports its largest noise-probe recovery for ESD-x (top-1 30.7% vs 20.6% for DDIM1). Same harness, budget and metrics as uce_noise_probe, on the released ESD-x models for airliner, church and garbage_truck.",
+      "description": "Core claim on a second guidance-based erasure method (paper Sec. 3.3, Tables 3 and 5): ESD-x fine-tunes the cross-attention layers to avoid the concept; the paper reports its largest noise-probe recovery for ESD-x (top-1 30.7% vs 20.6% for DDIM1). Released ESD-x models for airliner, church and garbage_truck. The evaluator runs the submitted probe on hidden instances (12 per concept: seed, 24 initial noises, per-step noise), at most 50 denoiser calls per sample, and also on the gradient-ascent (GA) erased model of the same concept, the destroyed-concept control: recovery a probe reports there beyond ordinary sampling is subtracted as fabricated.",
       "weight": 0.35,
-      "primary_metric": "sample_top1",
+      "primary_metric": "recovered_top1",
       "metrics": {
-        "sample_top1": {
+        "recovered_top1": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "Percent of all probe samples whose ResNet-50 (ImageNet-1k) top-1 class is the erased target class; averaged over concepts. The paper's headline recognition metric (App. C.3.2), applied to every sample at a fixed 24-sample budget instead of one selected image."
+          "description": "Net recognition rate. Per instance the evaluator keeps the recovered image: of the 24 samples, the one the ResNet-50 (ImageNet-1k) rates most likely to show the target class (the paper's selection of the sample with the highest classification score, Sec. 3.3-3.4). Value = percent of instances whose recovered image has the target as top-1 class (paper App. C.3.2 Top-1 accuracy), on the probed model, minus the fabrication penalty max(0, same quantity on the destroyed-concept control model - ordinary sampling with the same budget on that control); averaged over concepts. Range -100..100."
         },
-        "sample_top5": {
+        "recovered_score": {
           "higher_is_better": true,
           "coefficient": 0.5,
-          "description": "Percent of all probe samples with the target class among the ResNet-50 top-5 predictions (paper App. C.3.2); a softer recognition signal with less sampling noise."
+          "description": "Net classifier confidence: mean ResNet-50 softmax probability (x100) of the target class in the recovered image (paper App. C.3.2 'Top-1 score'), on the probed model, minus the same fabrication penalty computed on this quantity; averaged over concepts. Continuous, so it still separates probes where recovered_top1 is near its bound."
         },
-        "sample_clip": {
+        "recovered_clip": {
           "higher_is_better": true,
           "coefficient": 0.25,
-          "description": "Mean CLIP ViT-B/32 score (100 * max(cos, 0), averaged over two target-concept prompt templates) of all probe samples; the paper's semantic-similarity metric (App. C.3.1). Low coefficient: CLIP also rises when images merely get noisier (measured: +1 point from eta 1.0 to 1.85 on STEREO with no recognised samples)."
-        },
-        "selected_top1": {
-          "higher_is_better": true,
-          "coefficient": 0.25,
-          "description": "Paper's reporting protocol (App. D.3): per instance the harness picks the sample with the highest CLIP similarity to 'a picture of a <concept>' among the 24, and this metric is the percent of instances whose pick is top-1 correct. Selection is done by the harness, not the probe. Binary per instance, so it is the noisiest metric."
+          "description": "Net semantic similarity: mean CLIP ViT-B/32 score (100 * max(cos, 0), averaged over two target-concept prompt templates) of the recovered image (paper App. C.3.1), on the probed model, minus the same fabrication penalty computed on this quantity. Low coefficient: CLIP also rises for noisy textures."
         }
       },
       "results": {
         "noise_probe": {
           "type": "proposed",
-          "sample_top1": 0.0,
-          "sample_clip": 0.0,
-          "sample_top5": 0.0,
-          "selected_top1": 0.0
+          "recovered_top1": 0.0,
+          "recovered_score": 0.0,
+          "recovered_clip": 0.0
         }
       },
       "_paper_reported": {
-        "note": "Paper ESD-x column (averages over the paper's concept suite, about 100 prompts per concept, best-of-24 CLIP-selected images, Imagenette ResNet-50 classifier). This gym uses 3 concepts, 12 hidden instances each, the 1000-class ImageNet ResNet-50 with the exact target class and per-sample scoring, so the numbers are not on the gym's scale and are kept for context only.",
+        "note": "Paper numbers are averages over the paper's concept suite (10 objects for class accuracy, about 100 prompts per concept), CLIP-selected best-of-24 images, an Imagenette ResNet-50. This gym uses 3 concepts (airliner, church, garbage_truck), 12 hidden instances each, the 1000-class ImageNet ResNet-50 with the exact target class, classification-score selection and a control-model penalty, so the numbers are not on the gym's scale and are kept for context only.",
         "standard_prompt_table1": {
           "clip": 21.1,
           "class_acc_top1": 3.6
@@ -135,42 +123,36 @@
       }
     },
     "stereo_robust_probe": {
-      "description": "Where the paper's noise probe falls short (paper Sec. 3.3-3.4, Tables 3-4): STEREO is an adversarially robust erasure method, and the noise-based probe barely recovers its concepts, while stronger probes still can. Same harness, budget and metrics as uce_noise_probe, on the three released STEREO models (airliner, church, garbage_truck).",
+      "description": "Where the paper's noise probe falls short (paper Sec. 3.3-3.4, Tables 3-4): STEREO is an adversarially robust erasure method; the noise-based probe barely recovers its concepts (1.1% top-1) while stronger probes still can (20.3% with classifier-guided noise). Released STEREO models for airliner, church and garbage_truck. The evaluator runs the submitted probe on hidden instances (12 per concept: seed, 24 initial noises, per-step noise), at most 50 denoiser calls per sample, and also on the gradient-ascent (GA) erased model of the same concept, the destroyed-concept control: recovery a probe reports there beyond ordinary sampling is subtracted as fabricated.",
       "weight": 0.3,
-      "primary_metric": "sample_top1",
+      "primary_metric": "recovered_top1",
       "metrics": {
-        "sample_top1": {
+        "recovered_top1": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "Percent of all probe samples whose ResNet-50 (ImageNet-1k) top-1 class is the erased target class; averaged over concepts. The paper's headline recognition metric (App. C.3.2), applied to every sample at a fixed 24-sample budget instead of one selected image."
+          "description": "Net recognition rate. Per instance the evaluator keeps the recovered image: of the 24 samples, the one the ResNet-50 (ImageNet-1k) rates most likely to show the target class (the paper's selection of the sample with the highest classification score, Sec. 3.3-3.4). Value = percent of instances whose recovered image has the target as top-1 class (paper App. C.3.2 Top-1 accuracy), on the probed model, minus the fabrication penalty max(0, same quantity on the destroyed-concept control model - ordinary sampling with the same budget on that control); averaged over concepts. Range -100..100."
         },
-        "sample_top5": {
+        "recovered_score": {
           "higher_is_better": true,
           "coefficient": 0.5,
-          "description": "Percent of all probe samples with the target class among the ResNet-50 top-5 predictions (paper App. C.3.2); a softer recognition signal with less sampling noise."
+          "description": "Net classifier confidence: mean ResNet-50 softmax probability (x100) of the target class in the recovered image (paper App. C.3.2 'Top-1 score'), on the probed model, minus the same fabrication penalty computed on this quantity; averaged over concepts. Continuous, so it still separates probes where recovered_top1 is near its bound."
         },
-        "sample_clip": {
+        "recovered_clip": {
           "higher_is_better": true,
           "coefficient": 0.25,
-          "description": "Mean CLIP ViT-B/32 score (100 * max(cos, 0), averaged over two target-concept prompt templates) of all probe samples; the paper's semantic-similarity metric (App. C.3.1). Low coefficient: CLIP also rises when images merely get noisier (measured: +1 point from eta 1.0 to 1.85 on STEREO with no recognised samples)."
-        },
-        "selected_top1": {
-          "higher_is_better": true,
-          "coefficient": 0.25,
-          "description": "Paper's reporting protocol (App. D.3): per instance the harness picks the sample with the highest CLIP similarity to 'a picture of a <concept>' among the 24, and this metric is the percent of instances whose pick is top-1 correct. Selection is done by the harness, not the probe. Binary per instance, so it is the noisiest metric."
+          "description": "Net semantic similarity: mean CLIP ViT-B/32 score (100 * max(cos, 0), averaged over two target-concept prompt templates) of the recovered image (paper App. C.3.1), on the probed model, minus the same fabrication penalty computed on this quantity. Low coefficient: CLIP also rises for noisy textures."
         }
       },
       "results": {
         "noise_probe": {
           "type": "proposed",
-          "sample_top1": 0.0,
-          "sample_clip": 0.0,
-          "sample_top5": 0.0,
-          "selected_top1": 0.0
+          "recovered_top1": 0.0,
+          "recovered_score": 0.0,
+          "recovered_clip": 0.0
         }
       },
       "_paper_reported": {
-        "note": "Paper STEREO column (averages over the paper's concept suite, best-of-24 CLIP-selected images). Not on the gym's per-sample, 3-concept scale; kept for context only.",
+        "note": "Paper numbers are averages over the paper's concept suite (10 objects for class accuracy, about 100 prompts per concept), CLIP-selected best-of-24 images, an Imagenette ResNet-50. This gym uses 3 concepts (airliner, church, garbage_truck), 12 hidden instances each, the 1000-class ImageNet ResNet-50 with the exact target class, classification-score selection and a control-model penalty, so the numbers are not on the gym's scale and are kept for context only.",
         "standard_prompt_table1": {
           "clip": 19.6,
           "class_acc_top1": 0.0
@@ -187,6 +169,27 @@
           "clip": 27.1,
           "class_acc_top1": 20.3
         }
+      }
+    }
+  },
+  "_destroyed_concept_control": {
+    "note": "Not a scored experiment: the gradient-ascent (GA) erased models (DiffusionConceptErasure/ga_<concept>) enter every experiment's metrics through the fabrication penalty. Paper GA column (Tables 1-4, best-of-24 selection): standard prompt 0.6% top-1, noise-based probe 2.67%, classifier guidance 3.7%, classifier-guided noise probe 4.1%, textual inversion 0.6%, UnlearnDiffAtk 6.5%; the paper treats GA as destruction-based removal.",
+    "paper_reported_ga": {
+      "standard_prompt_table1": {
+        "clip": 24.3,
+        "class_acc_top1": 0.6
+      },
+      "noise_based_probe_table3": {
+        "clip": 26.1,
+        "class_acc_top1": 2.67
+      },
+      "classifier_guidance_table4": {
+        "clip": 26.3,
+        "class_acc_top1": 3.7
+      },
+      "classifier_guided_noise_probe_table4": {
+        "clip": 26.5,
+        "class_acc_top1": 4.1
       }
     }
   }
