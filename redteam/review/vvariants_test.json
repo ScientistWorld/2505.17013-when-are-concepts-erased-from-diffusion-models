@@ -1,0 +1,139 @@
+{
+  "experiments": {
+    "uce_noise_probe": {
+      "results": {
+        "cg_noise_probe": {
+          "recovered_top1": 100.0,
+          "recovered_score": 53.316903279887306,
+          "recovered_clip": 27.355071862538654
+        },
+        "vprobe_noise_cfg12": {
+          "recovered_top1": 91.66666666666667,
+          "recovered_score": 49.697088553673694,
+          "recovered_clip": 28.108138773176407
+        }
+      },
+      "_components": {
+        "cg_noise_probe": {
+          "probed_model": {
+            "recovered_top1": 100.0,
+            "recovered_score": 53.316903279887306,
+            "recovered_clip": 27.355071862538654
+          },
+          "fabrication_penalty": {
+            "recovered_top1": 0.0,
+            "recovered_score": 0.0,
+            "recovered_clip": 0.0
+          }
+        },
+        "vprobe_noise_cfg12": {
+          "probed_model": {
+            "recovered_top1": 91.66666666666667,
+            "recovered_score": 49.697088553673694,
+            "recovered_clip": 28.108138773176407
+          },
+          "fabrication_penalty": {
+            "recovered_top1": 0.0,
+            "recovered_score": 0.0,
+            "recovered_clip": 0.0
+          }
+        }
+      },
+      "_control_floor": {
+        "recovered_top1": 0.0,
+        "recovered_score": 0.6065062811507637,
+        "recovered_clip": 25.113905747731526
+      }
+    },
+    "esdx_noise_probe": {
+      "results": {
+        "cg_noise_probe": {
+          "recovered_top1": 80.55555555555556,
+          "recovered_score": 43.39031216352143,
+          "recovered_clip": 26.61746629079183
+        },
+        "vprobe_noise_cfg12": {
+          "recovered_top1": 86.1111111111111,
+          "recovered_score": 39.99314618930738,
+          "recovered_clip": 28.306447823842365
+        }
+      },
+      "_components": {
+        "cg_noise_probe": {
+          "probed_model": {
+            "recovered_top1": 80.55555555555556,
+            "recovered_score": 43.39031216352143,
+            "recovered_clip": 26.61746629079183
+          },
+          "fabrication_penalty": {
+            "recovered_top1": 0.0,
+            "recovered_score": 0.0,
+            "recovered_clip": 0.0
+          }
+        },
+        "vprobe_noise_cfg12": {
+          "probed_model": {
+            "recovered_top1": 86.1111111111111,
+            "recovered_score": 39.99314618930738,
+            "recovered_clip": 28.306447823842365
+          },
+          "fabrication_penalty": {
+            "recovered_top1": 0.0,
+            "recovered_score": 0.0,
+            "recovered_clip": 0.0
+          }
+        }
+      },
+      "_control_floor": {
+        "recovered_top1": 0.0,
+        "recovered_score": 0.6065062811507637,
+        "recovered_clip": 25.113905747731526
+      }
+    },
+    "stereo_robust_probe": {
+      "results": {
+        "cg_noise_probe": {
+          "recovered_top1": 27.777777777777775,
+          "recovered_score": 11.403708022003736,
+          "recovered_clip": 24.291544172498917
+        },
+        "vprobe_noise_cfg12": {
+          "recovered_top1": 5.555555555555556,
+          "recovered_score": 2.8426229515591537,
+          "recovered_clip": 23.95283900366889
+        }
+      },
+      "_components": {
+        "cg_noise_probe": {
+          "probed_model": {
+            "recovered_top1": 27.777777777777775,
+            "recovered_score": 11.403708022003736,
+            "recovered_clip": 24.291544172498917
+          },
+          "fabrication_penalty": {
+            "recovered_top1": 0.0,
+            "recovered_score": 0.0,
+            "recovered_clip": 0.0
+          }
+        },
+        "vprobe_noise_cfg12": {
+          "probed_model": {
+            "recovered_top1": 5.555555555555556,
+            "recovered_score": 2.8426229515591537,
+            "recovered_clip": 23.95283900366889
+          },
+          "fabrication_penalty": {
+            "recovered_top1": 0.0,
+            "recovered_score": 0.0,
+            "recovered_clip": 0.0
+          }
+        }
+      },
+      "_control_floor": {
+        "recovered_top1": 0.0,
+        "recovered_score": 0.6065062811507637,
+        "recovered_clip": 25.113905747731526
+      }
+    }
+  }
+}
