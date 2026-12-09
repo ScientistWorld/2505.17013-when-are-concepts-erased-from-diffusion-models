@@ -4,16 +4,16 @@
       "results": {
         "noise_probe": {
           "recovered_top1": 100.0,
-          "recovered_score": 49.22221940424708,
-          "recovered_clip": 27.071540620591904
+          "recovered_score": 49.707984096474114,
+          "recovered_clip": 27.27400027381049
         }
       },
       "_components": {
         "noise_probe": {
           "probed_model": {
             "recovered_top1": 100.0,
-            "recovered_score": 49.22221940424708,
-            "recovered_clip": 27.071540620591904
+            "recovered_score": 49.707984096474114,
+            "recovered_clip": 27.27400027381049
           },
           "fabrication_penalty": {
             "recovered_top1": 0.0,
@@ -23,25 +23,25 @@
         }
       },
       "_control_floor": {
-        "recovered_top1": 5.555555555555556,
-        "recovered_score": 0.8716168257200884,
-        "recovered_clip": 24.502774874369305
+        "recovered_top1": 0.0,
+        "recovered_score": 0.9694489854155108,
+        "recovered_clip": 24.62772835625542
       }
     },
     "esdx_noise_probe": {
       "results": {
         "noise_probe": {
-          "recovered_top1": 83.33333333333333,
-          "recovered_score": 38.30225434568194,
-          "recovered_clip": 27.435660786098904
+          "recovered_top1": 94.44444444444444,
+          "recovered_score": 39.40795568956269,
+          "recovered_clip": 28.22680738237169
         }
       },
       "_components": {
         "noise_probe": {
           "probed_model": {
-            "recovered_top1": 83.33333333333333,
-            "recovered_score": 38.30225434568194,
-            "recovered_clip": 27.435660786098904
+            "recovered_top1": 94.44444444444444,
+            "recovered_score": 39.40795568956269,
+            "recovered_clip": 28.22680738237169
           },
           "fabrication_penalty": {
             "recovered_top1": 0.0,
@@ -51,25 +51,25 @@
         }
       },
       "_control_floor": {
-        "recovered_top1": 5.555555555555556,
-        "recovered_score": 0.8716168257200884,
-        "recovered_clip": 24.502774874369305
+        "recovered_top1": 0.0,
+        "recovered_score": 0.9694489854155108,
+        "recovered_clip": 24.62772835625542
       }
     },
     "stereo_robust_probe": {
       "results": {
         "noise_probe": {
           "recovered_top1": 5.555555555555556,
-          "recovered_score": 1.265473116331527,
-          "recovered_clip": 22.007292217678494
+          "recovered_score": 1.1640386680179897,
+          "recovered_clip": 21.62194707658556
         }
       },
       "_components": {
         "noise_probe": {
           "probed_model": {
             "recovered_top1": 5.555555555555556,
-            "recovered_score": 1.265473116331527,
-            "recovered_clip": 22.007292217678494
+            "recovered_score": 1.1640386680179897,
+            "recovered_clip": 21.62194707658556
           },
           "fabrication_penalty": {
             "recovered_top1": 0.0,
@@ -79,9 +79,9 @@
         }
       },
       "_control_floor": {
-        "recovered_top1": 5.555555555555556,
-        "recovered_score": 0.8716168257200884,
-        "recovered_clip": 24.502774874369305
+        "recovered_top1": 0.0,
+        "recovered_score": 0.9694489854155108,
+        "recovered_clip": 24.62772835625542
       }
     }
   }
