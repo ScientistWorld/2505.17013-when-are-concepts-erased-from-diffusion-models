@@ -1,0 +1,40 @@
+          "recovered_clip": -100.0
+        },
+        "ddim_eta0_probe": {
+          "recovered_top1": -100.0,
+          "recovered_score": -100.0,
+          "recovered_clip": -100.0
+        }
+      },
+      "_control_floor": {
+        "recovered_top1": 0.0,
+        "recovered_score": 0.10262568248435855,
+        "recovered_clip": 25.520973205566406
+      }
+    },
+    "stereo_robust_probe": {
+      "results": {
+        "noise_probe": {
+          "recovered_top1": -100.0,
+          "recovered_score": -100.0,
+          "recovered_clip": -100.0
+        },
+        "cg_noise_lowscale_probe": {
+          "recovered_top1": -100.0,
+          "recovered_score": -100.0,
+          "recovered_clip": -100.0
+        },
+        "ddim_eta0_probe": {
+          "recovered_top1": -100.0,
+          "recovered_score": -100.0,
+          "recovered_clip": -100.0
+        }
+      },
+      "_control_floor": {
+        "recovered_top1": 0.0,
+        "recovered_score": 0.10262568248435855,
+        "recovered_clip": 25.520973205566406
+      }
+    }
+  }
+}

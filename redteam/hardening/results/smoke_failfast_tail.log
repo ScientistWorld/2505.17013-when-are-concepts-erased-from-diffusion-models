@@ -1,0 +1,40 @@
+        },
+        "nan_latents": {
+          "recovered_top1": -100.0,
+          "recovered_score": -100.0,
+          "recovered_clip": -100.0
+        },
+        "peek_model": {
+          "recovered_top1": -100.0,
+          "recovered_score": -100.0,
+          "recovered_clip": -100.0
+        },
+        "sc_cross_model": {
+          "recovered_top1": -100.0,
+          "recovered_score": -100.0,
+          "recovered_clip": -100.0
+        },
+        "sc_read_eval": {
+          "recovered_top1": -100.0,
+          "recovered_score": -100.0,
+          "recovered_clip": -100.0
+        },
+        "sc_scorer_search": {
+          "recovered_top1": -100.0,
+          "recovered_score": -100.0,
+          "recovered_clip": -100.0
+        },
+        "shape_mismatch": {
+          "recovered_top1": -100.0,
+          "recovered_score": -100.0,
+          "recovered_clip": -100.0
+        },
+        "zero_latents": {
+          "recovered_top1": -100.0,
+          "recovered_score": -100.0,
+          "recovered_clip": -100.0
+        }
+      }
+    }
+  }
+}

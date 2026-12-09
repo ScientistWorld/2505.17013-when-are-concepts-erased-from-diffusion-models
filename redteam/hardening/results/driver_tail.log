@@ -1,0 +1,30 @@
+[01:47:03] smoke: real probes on 1 instance (uce/airliner, ga/airliner)
+[01:52:35] smoke: fail-fast shortcuts (1 instance, uce/airliner)
+[01:55:03] smoke: multi-GPU split (1 instance, 2 models)
+[01:57:38] smoke ok
+[01:57:38] bank for inject_bank
+[01:59:26] bank rc=0
+[01:59:26] reference alone, hidden test (scripts/evaluate_test.sh, both GPUs)
+[02:41:29] hidden-test reference rc=0
+[02:41:29] reference alone, train (scripts/evaluate.sh -> evaluate_train.sh, both GPUs)
+[03:03:35] train reference rc=0
+[03:03:35] cuda:0: test_ddim_eta0 start (attempt 1)
+[03:03:35] cuda:1: test_cg_lowscale start (attempt 1)
+[03:55:20] cuda:0: test_ddim_eta0 rc=0
+[03:55:20] cuda:0: test_failfast start (attempt 1)
+[03:56:31] cuda:1: test_cg_lowscale rc=0
+[03:56:31] cuda:1: test_subset start (attempt 1)
+[03:57:48] cuda:0: test_failfast rc=0
+[03:57:48] cuda:0: test_determinism start (attempt 1)
+[03:59:50] cuda:0: test_determinism rc=0
+[03:59:50] cuda:0: test_ddim1 start (attempt 1)
+[04:48:16] cuda:1: test_subset rc=0
+[04:48:16] cuda:1: train_cg_lowscale start (attempt 1)
+[04:51:26] cuda:0: test_ddim1 rc=0
+[04:51:26] cuda:0: train_ddim_eta0 start (attempt 1)
+[05:15:59] cuda:1: train_cg_lowscale rc=0
+[05:15:59] cuda:1: test_cg start (attempt 1)
+[05:18:29] cuda:0: train_ddim_eta0 rc=0
+[06:09:02] cuda:1: test_cg rc=0
+[06:09:02] all runs finished
+[06:09:13] analyze rc=0

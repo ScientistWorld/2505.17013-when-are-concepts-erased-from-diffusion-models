@@ -1,0 +1,5 @@
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:110: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+airliner {'donor': 'uce_church', 'top1': 1.0}
+church {'donor': 'uce_airliner', 'top1': 1.0}
+garbage_truck {'donor': 'uce_airliner', 'top1': 0.9166666666666666}

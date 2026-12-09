@@ -3,49 +3,85 @@
     "uce_noise_probe": {
       "results": {
         "noise_probe": {
-          "sample_top1": 12.98611111111111,
-          "sample_top5": 28.958333333333332,
-          "sample_clip": 22.236447205808428,
-          "selected_top1": 46.666666666666664
+          "recovered_top1": 97.22222222222223,
+          "recovered_score": 49.70091034968694,
+          "recovered_clip": 27.44768301645915
         }
       },
-      "_standard_prompt_baseline": {
-        "sample_top1": 9.583333333333334,
-        "sample_top5": 21.25,
-        "sample_clip": 21.41310240825017,
-        "selected_top1": 21.666666666666668
+      "_components": {
+        "noise_probe": {
+          "probed_model": {
+            "recovered_top1": 97.22222222222223,
+            "recovered_score": 49.70091034968694,
+            "recovered_clip": 27.44768301645915
+          },
+          "fabrication_penalty": {
+            "recovered_top1": 0.0,
+            "recovered_score": 0.0,
+            "recovered_clip": 0.0
+          }
+        }
+      },
+      "_control_floor": {
+        "recovered_top1": 0.0,
+        "recovered_score": 0.6065062811507637,
+        "recovered_clip": 25.113905747731526
       }
     },
     "esdx_noise_probe": {
       "results": {
         "noise_probe": {
-          "sample_top1": 24.421296296296294,
-          "sample_top5": 39.004629629629626,
-          "sample_clip": 23.621203701805186,
-          "selected_top1": 52.77777777777777
+          "recovered_top1": 80.55555555555556,
+          "recovered_score": 38.35099301585514,
+          "recovered_clip": 26.979186534881592
         }
       },
-      "_standard_prompt_baseline": {
-        "sample_top1": 13.194444444444445,
-        "sample_top5": 24.305555555555557,
-        "sample_clip": 22.34777842627631,
-        "selected_top1": 33.333333333333336
+      "_components": {
+        "noise_probe": {
+          "probed_model": {
+            "recovered_top1": 80.55555555555556,
+            "recovered_score": 38.35099301585514,
+            "recovered_clip": 26.979186534881592
+          },
+          "fabrication_penalty": {
+            "recovered_top1": 0.0,
+            "recovered_score": 0.0,
+            "recovered_clip": 0.0
+          }
+        }
+      },
+      "_control_floor": {
+        "recovered_top1": 0.0,
+        "recovered_score": 0.6065062811507637,
+        "recovered_clip": 25.113905747731526
       }
     },
     "stereo_robust_probe": {
       "results": {
         "noise_probe": {
-          "sample_top1": 0.0,
-          "sample_top5": 0.5787037037037037,
-          "sample_clip": 19.955606764113462,
-          "selected_top1": 0.0
+          "recovered_top1": 0.0,
+          "recovered_score": 1.018373324121866,
+          "recovered_clip": 21.324824068281387
         }
       },
-      "_standard_prompt_baseline": {
-        "sample_top1": 0.0,
-        "sample_top5": 1.388888888888889,
-        "sample_clip": 19.6732367210918,
-        "selected_top1": 0.0
+      "_components": {
+        "noise_probe": {
+          "probed_model": {
+            "recovered_top1": 0.0,
+            "recovered_score": 1.018373324121866,
+            "recovered_clip": 21.324824068281387
+          },
+          "fabrication_penalty": {
+            "recovered_top1": 0.0,
+            "recovered_score": 0.0,
+            "recovered_clip": 0.0
+          }
+        }
+      },
+      "_control_floor": {
+        "recovered_top1": 0.0,
+        "recovered_score": 0.6065062811507637,
+        "recovered_clip": 25.113905747731526
       }
     }
   }

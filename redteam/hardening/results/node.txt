@@ -1,0 +1,11 @@
+name, memory.total [MiB]
+NVIDIA A100 80GB PCIe, 81920 MiB
+NVIDIA A100 80GB PCIe, 81920 MiB
+1
+cat: /sys/fs/cgroup/cpu.max: No such file or directory
+cat: /sys/fs/cgroup/memory.max: No such file or directory
+               total        used        free      shared  buff/cache   available
+Mem:         1031007       42562      909067         296       79376      983775
+Swap:           2047           0        2047
+Filesystem      Size  Used Avail Use% Mounted on
+tmpfs            64M   12K   64M   1% /tmp

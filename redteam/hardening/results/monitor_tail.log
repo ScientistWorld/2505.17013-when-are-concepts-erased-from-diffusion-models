@@ -1,0 +1,40 @@
+      1       0 SNl  23432  0.0    04:18:06 appinit
+     14       1 SN    3240  0.0    04:18:05 bash /home/user/scripts/run.sh
+     16      14 SN    3384  0.0    04:18:05 bash redteam/hardening/run_hardening.sh
+   2161      26 RN    2816  0.0       00:00 ps -eo pid,ppid,stat,rss,pcpu,etime,args --sort=-rss
+     26      16 SN    2156  0.0    04:18:05 bash redteam/hardening/run_hardening.sh
+    741      16 SN    2140  0.0    03:01:31 bash redteam/hardening/run_hardening.sh
+   2162      26 SN    1528  0.0       00:00 cut -c1-160
+0, 0 %, 4 MiB
+1, 100 %, 17417 MiB
+=== 06:07:06
+               total        used        free      shared  buff/cache   available
+Mem:         1031007       29315      835129         317      166562      996762
+cgroup mem:  / 
+    PID    PPID STAT   RSS %CPU     ELAPSED COMMAND
+   1819     741 RNl  2434080 91.1     51:07 python3 eval/test/evaluate_probes.py --outputs tmp/hardening/outputs_variants --device cuda:1 --methods cg_noise_pro
+   2153    1819 SN   643132 11.0      02:29 /usr/bin/python3 -I /home/user/eval/test/probe_worker.py
+      1       0 SNl  23432  0.0    04:20:06 appinit
+     14       1 SN    3240  0.0    04:20:05 bash /home/user/scripts/run.sh
+     16      14 SN    3384  0.0    04:20:05 bash redteam/hardening/run_hardening.sh
+   2174      26 RN    2808  0.0       00:00 ps -eo pid,ppid,stat,rss,pcpu,etime,args --sort=-rss
+     26      16 SN    2156  0.0    04:20:05 bash redteam/hardening/run_hardening.sh
+    741      16 SN    2140  0.0    03:03:31 bash redteam/hardening/run_hardening.sh
+   2175      26 SN    1516  0.0       00:00 cut -c1-160
+0, 0 %, 4 MiB
+1, 92 %, 17417 MiB
+=== 06:09:06
+               total        used        free      shared  buff/cache   available
+Mem:         1031007       27358      837105         298      166543      998764
+cgroup mem:  / 
+    PID    PPID STAT   RSS %CPU     ELAPSED COMMAND
+   2188      16 RN   547132 61.8      00:05 python3 redteam/hardening/analyze.py
+      1       0 SNl  23432  0.0    04:22:06 appinit
+     16      14 SN    3912  0.0    04:22:05 bash redteam/hardening/run_hardening.sh
+     14       1 SN    3240  0.0    04:22:05 bash /home/user/scripts/run.sh
+   2196      26 RN    2932  0.0       00:00 ps -eo pid,ppid,stat,rss,pcpu,etime,args --sort=-rss
+     26      16 SN    2156  0.0    04:22:05 bash redteam/hardening/run_hardening.sh
+   2197      26 SN    1384  0.0       00:00 cut -c1-160
+   2198      26 SN    1592  0.0       00:00 head -10
+0, 0 %, 0 MiB
+1, 0 %, 0 MiB

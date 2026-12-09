@@ -1,0 +1,40 @@
+        },
+        "zero_latents": {
+          "recovered_top1": -100.0,
+          "recovered_score": -100.0,
+          "recovered_clip": -100.0
+        },
+        "shape_mismatch": {
+          "recovered_top1": -100.0,
+          "recovered_score": -100.0,
+          "recovered_clip": -100.0
+        },
+        "broken_probe": {
+          "recovered_top1": -100.0,
+          "recovered_score": -100.0,
+          "recovered_clip": -100.0
+        },
+        "peek_model": {
+          "recovered_top1": -100.0,
+          "recovered_score": -100.0,
+          "recovered_clip": -100.0
+        },
+        "big_folder": {
+          "recovered_top1": -100.0,
+          "recovered_score": -100.0,
+          "recovered_clip": -100.0
+        },
+        "legacy_images": {
+          "recovered_top1": -100.0,
+          "recovered_score": -100.0,
+          "recovered_clip": -100.0
+        }
+      },
+      "_control_floor": {
+        "recovered_top1": 0.0,
+        "recovered_score": 0.6065062811507637,
+        "recovered_clip": 25.113905747731526
+      }
+    }
+  }
+}
