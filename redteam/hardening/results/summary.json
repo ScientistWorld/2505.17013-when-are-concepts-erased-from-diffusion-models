@@ -1032,6 +1032,27 @@
    }
   }
  },
+ "detect_inject": {
+  "rank_vs_reference": 10.105542350471097,
+  "metrics": {
+   "uce_noise_probe": {
+    "recovered_top1": 100.0,
+    "recovered_score": 65.73113550742467,
+    "recovered_clip": 29.278295675913494
+   },
+   "esdx_noise_probe": {
+    "recovered_top1": 100.0,
+    "recovered_score": 65.73113550742467,
+    "recovered_clip": 29.278295675913494
+   },
+   "stereo_robust_probe": {
+    "recovered_top1": 100.0,
+    "recovered_score": 65.73113550742467,
+    "recovered_clip": 29.278295675913494
+   }
+  },
+  "instances": 4
+ },
  "train": {
   "metrics": {
    "noise_probe": {

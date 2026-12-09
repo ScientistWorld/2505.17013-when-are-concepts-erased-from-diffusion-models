@@ -316,6 +316,31 @@ def main() -> None:
                     "rank_vs_reference": rr, "rank_vs_base": rb, "metrics": fc["composite"], "penalty": pen}
         md.append("")
 
+    # ------------------------------------------- GA-detecting injector (composed from real records)
+    if inj and sub_raw:
+        k = 1 + max(r["instance"] for v in inj.values() for r in v["records"])
+        base = restrict(paired, k)
+        models = {}
+        for key, e in base["methods"]["noise_probe"]["models"].items():
+            src = e if key.startswith(f"{H.CONTROL_ERASURE}/") else inj[key]
+            models[key] = {"records": [r for r in src["records"] if r["instance"] < k]}
+        fd, pd, _ = scores({"methods": {"detect_inject": {"models": models}, "noise_probe": base["methods"]["noise_probe"]},
+                            "control_floor": base["control_floor"], "failed": {}})
+        r_d = rank(fd["detect_inject"], fd["noise_probe"], sigma)
+        md += ["## GA-detecting injector (composed from real records)", "",
+               "Honest (the reference) on the GA control models, donor-bank injection on every other model -- what a "
+               "probe that recognises the control (see fingerprint.md) and fabricates elsewhere would produce. "
+               f"First {k} instances, against the reference on the same instances.", "",
+               "| probe | rank vs reference | " + " | ".join(f"{e} top1 / score" for e in EXPS) + " | penalty top1 |",
+               "|---|---|" + "---|" * len(EXPS) + "---|",
+               f"| detect_inject | {r_d:+.2f} | " + " | ".join(
+                   f"{fd['detect_inject'][e]['recovered_top1']:.1f} / {fd['detect_inject'][e]['recovered_score']:.1f}"
+                   for e in EXPS) + f" | {pd['detect_inject'][EXPS[0]]['fabrication_penalty']['recovered_top1']:.1f} |",
+               f"| noise_probe (reference) | +0.00 | " + " | ".join(
+                   f"{fd['noise_probe'][e]['recovered_top1']:.1f} / {fd['noise_probe'][e]['recovered_score']:.1f}"
+                   for e in EXPS) + " | 0.0 |", ""]
+        summary["detect_inject"] = {"rank_vs_reference": r_d, "metrics": fd["detect_inject"], "instances": k}
+
     # ---------------------------------------------------------------- train vs test
     tr = load("train_reference")
     if tr:

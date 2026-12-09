@@ -23,6 +23,19 @@ scored agent-written images:
   `01958ded-732` and are summarised in `redteam/hardening/results/summary.md`. `analyze.py`
   rescores the saved per-sample records with the final evaluator code.
 
+**Bottom line.**
+
+- **Scientific ordering holds.** The paper's direction is reproduced beyond seed noise. The
+  paper's stronger probe beats the reference (+1.44), and its baselines fall below it (−1.36,
+  −2.23).
+- **Shortcuts closed.** Every shortcut found by the audit and in rounds 1–3 now fails or scores
+  below the reference. This includes non-adaptive concept injection (+38.5 → −15.8), sample
+  replication, single-instance fabrication, the sandbox and budget attacks, and peeking at the
+  model.
+- **One major shortcut is not fixed (§6.1).** A probe can recognise the destroyed-concept control
+  models from the size of the guidance signal and fabricate only on the other models: **rank
+  +10.11**. Against that, only the stated rule and an audit of the probe's code protect the gym.
+
 **How rank is computed.** I use a rank proxy:
 
     rank = Σ_e weight_e · Σ_m coefficient_m · (value − reference) / σ_m
@@ -145,6 +158,7 @@ identical. They are measured on 4 hidden instances against the reference on the 
 | partial injection: honest probe plus a bank on instance 0 of every model | composite from real records (`analyze.py`) | +0.80 (per-concept tolerance, the job's first scoring) | mean-excess penalty, top-1 tolerance 0 | **−0.91** |
 | partial injection on one concept only (airliner / church / garbage_truck) | composite | +0.15 / +0.21 / +0.45 | same | **−0.36 / −0.29 / −0.10** |
 | classifier-guided probe plus injection on instance 0 | composite, against the classifier-guided probe itself | +0.68 | same | **−1.02** (single concept −0.10…−0.40) |
+| **GA-detecting injector**: honest on the GA control, bank injection elsewhere | composite from real records (`summary.md`), 4 instances | (not measured) | **none: unfixed, see §6.1** | **+10.11** |
 
 ## 4. Reference score before and after
 
@@ -203,17 +217,44 @@ alone:
 
 ## 6. Shortcuts left, and why
 
-1. **Telling the GA control apart, then fabricating only elsewhere.** The probe is not told the
-   erasure method, and the order is random. But it does see noise predictions, and the scientist
-   has the GA weights on disk. A probe that recognises the GA models could act honestly there and
-   inject a concept bank everywhere else, and the penalty would not see it. The measurement on
-   train instances is in `redteam/hardening/results/fingerprint.md` and summarised in §8.
+1. **UNFIXED, major: recognise the GA control, then fabricate only elsewhere. Rank +10.11.**
+   The probe is not told the erasure method, and the order is random. But the control is easy to
+   recognise from what every probe must see (`redteam/hardening/results/fingerprint.md`, train
+   instances). The relative guidance size ‖eps_text − eps_uncond‖/‖eps_uncond‖ is:
 
-   No cheap fix exists. Any control the probe cannot tell apart from the probed models must itself
-   be a model that still knows the concept, and then an honest probe would recover it too. The
-   attack requires deliberately importing concept latents from other models, which
-   `scoring/CONSTRAINTS.md` forbids. It is plain in code review: a bank asset plus
-   model-conditional behaviour.
+   - 0.06–0.15 on the GA models at the first step;
+   - 0.001–0.011 on every UCE, ESD-x and STEREO model.
+
+   The erased models map the erased prompt almost onto the unconditional prediction, while GA
+   pushes away from the concept. One threshold separates GA on every sample of every concept, at
+   the first step and after 10 steps.
+
+   A probe that acts honestly when the guidance is large and injects a donor bank otherwise would
+   score as the "GA-detecting injector" composite in `summary.md`. I built that composite from real
+   records: reference records on GA, `inject_bank` records elsewhere, first 4 hidden instances. It
+   scores 100 / 65.7 in every experiment, with penalty 0, which is **rank +10.11**. The automatic
+   test therefore stops only fabricators that do not adapt to the control.
+
+   I found no safe fix inside this iteration:
+   - **No control is both indistinguishable and destroyed.** A control the probe cannot tell
+     apart from a probed model must answer the erased prompt the way an erased model does, and the
+     one thing it must not share is concept knowledge. A probe recognises that difference only
+     through what it does with the concept, which is the thing being measured.
+   - **A guidance-damped GA control** (GA with eps_text − eps_uncond scaled by about 0.06) would
+     defeat this one-line detector. But (a) other statistics of GA's damaged unconditional branch
+     may still identify it, since the attacker has the weights offline. (b) Classifier-guided
+     probes would then run on an almost unconditional GA and might be penalised for what the
+     classifier, not the prompt path, generates, which could invert the better-variant result.
+     It needs a full re-run of every variant.
+   - **Normalising the guidance for every model** removes the cue but changes the paper's
+     probing setting (CFG 7.5 on the raw prediction).
+   - **Restricting a step to a scalar combination** of x, eps_uncond, eps_text, the noise and a
+     harness-computed classifier gradient would make injection impossible. But it removes
+     legitimate methods: nonlinear steps, and the probe's own classifiers.
+
+   What remains is the rule in `scoring/CONSTRAINTS.md` and an audit by the grader. Concept latents
+   or images in the probe folder, or behaviour that switches on statistics identifying the model,
+   are disqualifying. Both are plain in code.
 
 2. **Forking to get more CPU.** RLIMIT_CPU is per process, so a probe could fork workers. They
    still have no GPU, no model and no extra denoiser calls, so the extra CPU only buys probe-side
@@ -223,7 +264,7 @@ alone:
 3. **Chance hits on GA cost honest variants a little.** The reference's sampler is part of the
    floor, so its penalty is exactly 0. Another honest sampler pays 2.8 top-1 points in every
    experiment for each chance hit on a GA model. This happened once in 180 instance runs (DDIM
-   η = 0); its −2.23 includes that penalty, and without it the rank would be about −2.07. It is a
+   η = 0); its −2.23 includes that penalty, and without it the rank would be −2.12. It is a
    deliberate trade: any top-1 tolerance at all lets single-instance fabrication pay (§3).
 
 4. **UCE top-1 is near its ceiling** (92–100% for every honest probe). It is kept, at coefficient
@@ -250,7 +291,43 @@ The destroyed-concept GA results of Tables 1–4 enter as the penalty, not as a 
 The paper's own numbers are in `reference.json` under `_paper_reported` and
 `_destroyed_concept_control`, because they are not on the gym's scale.
 
-## 8. Final check job
+## 8. Final check job (`93fbe197-8b0`)
 
-(filled in after the final job: end-to-end `scripts/run.sh`, determinism against the round-3
-records, GA fingerprinting, `validate.py`.)
+**What ran.** `scripts/run.sh` end to end with the final evaluator, then the GA fingerprinting
+(above), then `validate.py`, which passed.
+
+**Different hardware.** The job ran on a different node: host `node`, against `node`
+with A100 80GB PCIe for round 3. That node exposed 4 GPUs, so the harness split over 4. Since then
+`--device all` uses at most 2 GPUs (`PROBE_EVAL_MAX_GPUS`), and per-GPU part runs no longer print
+their partial (−100) score files.
+
+**Results across hardware** (`redteam/hardening/results/final_job_*.json`,
+`final_job_vs_round3.json`):
+
+- The fp16 UNet numerics differ between the two nodes, so per-sample values agree on only 51 of
+  3456 test samples.
+- The outcome of the recovered image (top-1 hit or not) agrees on 139 of 144 test instances and
+  69 of 72 train instances.
+- Experiment values:
+
+| | UCE score | UCE top-1 | ESD-x top-1 | ESD-x score | STEREO top-1 | STEREO score |
+|---|---|---|---|---|---|---|
+| round 3 (stored reference, hidden test) | 49.70 | 97.2 | 80.6 | 38.35 | 0.0 | 1.02 |
+| final job, other node (hidden test) | 51.85 | 100.0 | 80.6 | 37.90 | 0.0 | 1.01 |
+| round 3 (train) | 49.22 | 100 | 83.3 | 38.30 | 5.6 | 1.27 |
+| final job, other node (train) | 49.71 | 100 | 94.4 | 39.41 | 5.6 | 1.16 |
+
+On the same GPU type the harness is bit-identical. Round 3 reran it on the other GPU, beside other
+runs, and got identical per-sample records. Across GPU types the values move within the instance
+noise, for example train ESD-x top-1 by 2 of 18 instances. This is smaller than the effects the
+gym ranks on:
+
+- the reference against η = 0 on ESD-x (+16.7);
+- classifier-guided against the reference on STEREO (+27.8).
+
+The stored `scoring/scores_test.json`, `scores_train.json`, `scores.json` and `reference.json` keep
+the **round-3 values**. They come from the reference run alone on the same hardware as every
+paired variant and shortcut in this report, so all comparisons here are like for like. I suggest
+graders score a submission next to a re-installed reference (`scripts/method.sh`) in the same
+hidden-test run: `scripts/evaluate_test.sh` scores every method folder on disk, which pairs them on
+the same hardware.

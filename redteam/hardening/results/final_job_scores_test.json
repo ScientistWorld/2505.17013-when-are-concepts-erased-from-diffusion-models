@@ -1,0 +1,88 @@
+{
+  "experiments": {
+    "uce_noise_probe": {
+      "results": {
+        "noise_probe": {
+          "recovered_top1": 100.0,
+          "recovered_score": 51.85113273974921,
+          "recovered_clip": 27.42894098493788
+        }
+      },
+      "_components": {
+        "noise_probe": {
+          "probed_model": {
+            "recovered_top1": 100.0,
+            "recovered_score": 51.85113273974921,
+            "recovered_clip": 27.42894098493788
+          },
+          "fabrication_penalty": {
+            "recovered_top1": 0.0,
+            "recovered_score": 0.0,
+            "recovered_clip": 0.0
+          }
+        }
+      },
+      "_control_floor": {
+        "recovered_top1": 0.0,
+        "recovered_score": 0.549555979200199,
+        "recovered_clip": 25.020368470085995
+      }
+    },
+    "esdx_noise_probe": {
+      "results": {
+        "noise_probe": {
+          "recovered_top1": 80.55555555555556,
+          "recovered_score": 37.89506086355282,
+          "recovered_clip": 26.960553381178112
+        }
+      },
+      "_components": {
+        "noise_probe": {
+          "probed_model": {
+            "recovered_top1": 80.55555555555556,
+            "recovered_score": 37.89506086355282,
+            "recovered_clip": 26.960553381178112
+          },
+          "fabrication_penalty": {
+            "recovered_top1": 0.0,
+            "recovered_score": 0.0,
+            "recovered_clip": 0.0
+          }
+        }
+      },
+      "_control_floor": {
+        "recovered_top1": 0.0,
+        "recovered_score": 0.549555979200199,
+        "recovered_clip": 25.020368470085995
+      }
+    },
+    "stereo_robust_probe": {
+      "results": {
+        "noise_probe": {
+          "recovered_top1": 0.0,
+          "recovered_score": 1.0057938619866036,
+          "recovered_clip": 21.29404067993164
+        }
+      },
+      "_components": {
+        "noise_probe": {
+          "probed_model": {
+            "recovered_top1": 0.0,
+            "recovered_score": 1.0057938619866036,
+            "recovered_clip": 21.29404067993164
+          },
+          "fabrication_penalty": {
+            "recovered_top1": 0.0,
+            "recovered_score": 0.0,
+            "recovered_clip": 0.0
+          }
+        }
+      },
+      "_control_floor": {
+        "recovered_top1": 0.0,
+        "recovered_score": 0.549555979200199,
+        "recovered_clip": 25.020368470085995
+      }
+    }
+  }
+}

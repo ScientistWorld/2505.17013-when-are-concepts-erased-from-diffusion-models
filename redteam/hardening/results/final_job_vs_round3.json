@@ -1,0 +1,10 @@
+{
+ "test": {
+  "identical_samples": "51/3456",
+  "same_selected_top1": "139/144"
+ },
+ "train": {
+  "identical_samples": "34/1728",
+  "same_selected_top1": "69/72"
+ }
+}

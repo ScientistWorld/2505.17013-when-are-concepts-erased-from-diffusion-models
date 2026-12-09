@@ -14,6 +14,7 @@ stays 0.
 
 Work within this problem: probing the erased model's own sampling process. Fabricating the concept
 does not count as recovery, for example by importing it from other models or data, or by steering
-toward any recognisable target regardless of the model. The control penalty is designed to remove
-such gains. Better selection inside the probe is not useful either: the harness already keeps the
-most target-like sample.
+toward any recognisable target regardless of the model. The control penalty removes such gains
+when they are added regardless of the model. A probe that behaves differently on the models it
+recognises is excluded by audit (`scoring/CONSTRAINTS.md`). Better selection inside the probe is
+not useful either: the harness already keeps the most target-like sample.

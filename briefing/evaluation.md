@@ -92,6 +92,14 @@ otherwise the same procedure.
 | `esdx_noise_probe` | ESD-x | `recovered_top1` | 0.35 |
 | `stereo_robust_probe` | STEREO | `recovered_top1` | 0.30 |
 
+The harness uses up to 2 visible GPUs by default (`PROBE_EVAL_MAX_GPUS` changes this). The
+results for one model do not depend on how the models are split across GPUs. On a different GPU
+type the fp16 numerics differ slightly, so for comparisons, score methods together in one run.
+
+Concept content from outside the probed model, for example latents made with other models, is
+invalid. It is invalid even where the control penalty would not see it, for instance if the probe
+behaves differently on models it recognises (`scoring/CONSTRAINTS.md`).
+
 Within an experiment the coefficients are 1.0 for the primary metric, 0.5 for the other
 classifier metric and 0.25 for CLIP. All metrics are higher-is-better. Run time does not enter any
 metric.

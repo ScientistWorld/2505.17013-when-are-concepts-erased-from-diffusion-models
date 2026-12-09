@@ -20,5 +20,15 @@
 - Downloaded released STEREO checkpoints for `airliner` and `church`.
 - Prepared, but did not complete, a UCE-vs-STEREO two-concept job to test the paper's secondary robustness pattern before claiming `secondary_claims`.
 
+### [2026-12-09] - core_claim_plus (hardening round 3, final)
+- The hidden test runs submitted probes, in a sandbox, on the released UCE / ESD-x / STEREO erased SD-1.4 models (3 concepts), with gradient-ascent models as the destroyed-concept control.
+- Selection-based metrics, net of a fabrication penalty.
+- Reference (paper's noise-based probe), hidden test: UCE score 49.70 (top-1 97.2), ESD-x top-1 80.6, STEREO top-1 0.0.
+- Paper direction reproduced beyond seed noise:
+  - DDIM η=0 / DDIM1 rank below the reference (−2.23 / −1.36);
+  - the paper's classifier-guided noise probe ranks above it (+1.44; STEREO top-1 +27.8).
+- Shortcuts closed: injection, replication, sandbox and budget attacks.
+- One known unfixed shortcut is documented in HARDENING.md §6.1: recognising the GA control and fabricating elsewhere.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.

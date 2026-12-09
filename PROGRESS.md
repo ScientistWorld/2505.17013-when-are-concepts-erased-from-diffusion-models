@@ -65,3 +65,13 @@ Paper reference for UCE averages:
 - Scale: the scored two-concept job uses 8 prompts each for `airliner` and `church` instead of the paper's larger prompt set. The probe algorithm, eta grid, variance-scale grid, 50 denoising steps, and released UCE models are preserved.
 - Concept coverage: the benchmark covers two object concepts. The paper averages over 10 object concepts and 3 styles.
 - Method coverage: the verified scores cover UCE for the same two object concepts. The code path and downloaded weights support a later UCE-vs-STEREO comparison, while the paper reports seven erasure methods.
+
+## Hardening round 3 (2026-12-09, final)
+
+- See `HARDENING.md` for variants, shortcuts (before/after), the reference before/after, headroom, and what is left unfixed.
+- Job `01958ded-732`: reference alone on the hidden test and train, then variants, baselines and shortcuts.
+- Job `93fbe197-8b0`:
+  - `scripts/run.sh` end to end on another node: within instance noise of round 3;
+  - GA-control fingerprinting;
+  - `validate.py` passed.
+- Stored scores (`scoring/scores_*.json`, `reference.json`) are the round-3 solo reference run, rescored with the final evaluator.

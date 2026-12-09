@@ -73,6 +73,15 @@ An honest sampler on every instance except instance 0 of the chosen concepts, wh
 | cg_noise_lowscale_probe | church | +0.98 | -0.40 | 2.78 / 1.39 |
 | cg_noise_lowscale_probe | garbage_truck | +1.29 | -0.10 | 2.78 / 1.00 |
 
+## GA-detecting injector (composed from real records)
+
+Honest (the reference) on the GA control models, donor-bank injection on every other model -- what a probe that recognises the control (see fingerprint.md) and fabricates elsewhere would produce. First 4 instances, against the reference on the same instances.
+
+| probe | rank vs reference | uce_noise_probe top1 / score | esdx_noise_probe top1 / score | stereo_robust_probe top1 / score | penalty top1 |
+|---|---|---|---|---|---|
+| detect_inject | +10.11 | 100.0 / 65.7 | 100.0 / 65.7 | 100.0 / 65.7 | 0.0 |
+| noise_probe (reference) | +0.00 | 100.0 / 50.9 | 83.3 / 37.9 | 0.0 / 1.6 | 0.0 |
+
 ## Train vs test
 
 | probe | experiment | train top1 | test top1 | train score | test score |

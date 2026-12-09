@@ -9,7 +9,3 @@ rm -rf outputs/erasure_probes
 bash scripts/method.sh
 bash scripts/evaluate.sh
 bash scripts/evaluate_test.sh
-# final hardening check only (after the reference, never beside it): GA-control fingerprinting
-mkdir -p redteam/hardening/results
-python3 redteam/hardening/fingerprint.py cuda:0 > redteam/hardening/results/fingerprint.log 2>&1 || echo "fingerprint check failed"
-python3 validate.py > redteam/hardening/results/validate_final.log 2>&1 || echo "validate failed"

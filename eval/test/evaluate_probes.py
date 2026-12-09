@@ -107,6 +107,9 @@ MAX_PROBE_FOLDER_BYTES = 256 * 2 ** 20   # a probe folder may hold code and smal
 # total, is hung (sleeping or blocked).  Computing never triggers it.
 IDLE_POLL_SEC = 120
 IDLE_LIMIT_SEC = 1800
+# '--device all' (the default) uses at most this many of the visible GPUs (a node may expose more
+# GPUs than the job was given); PROBE_EVAL_MAX_GPUS overrides it.
+MAX_GPUS = int(os.environ.get("PROBE_EVAL_MAX_GPUS", "2"))
 
 CONCEPTS = ["airliner", "church", "garbage_truck"]
 EXPERIMENTS = {
@@ -991,7 +994,7 @@ def main() -> None:
         rescore(args)
         return
     if args.part is None and args.device == "all":
-        n_gpu = torch.cuda.device_count()
+        n_gpu = min(torch.cuda.device_count(), max(1, MAX_GPUS))
         if n_gpu > 1:
             run_multi_gpu(args, n_gpu)
             return
@@ -1058,7 +1061,11 @@ def main() -> None:
     write_scores(args.scores, methods, metrics, parts, failed2, floor_ctx)
     args.raw.parent.mkdir(parents=True, exist_ok=True)
     args.raw.write_text(json.dumps(raw))
-    print(json.dumps(json.loads(args.scores.read_text()), indent=2), flush=True)
+    if args.part is None:
+        print(json.dumps(json.loads(args.scores.read_text()), indent=2), flush=True)
+    else:
+        print(f"[{SLICE}] part {args.part} done: {sorted(k for v in raw['methods'].values() for k in v.get('models', {}))}",
+              flush=True)
     if raw["integrity"] != "ok":
         sys.exit(3)
 
