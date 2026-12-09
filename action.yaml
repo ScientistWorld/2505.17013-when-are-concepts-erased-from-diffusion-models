@@ -1,5 +1,3 @@
-action: submit
-gpus: 2
-test: false
+action: done
 milestone: core_claim_plus
-notes: "Final check: scripts/run.sh end to end with the final evaluator (reference alone: method.sh, evaluate.sh on train, evaluate_test.sh on hidden test, both GPUs); then GA-control fingerprinting on train instances (redteam/hardening/fingerprint.py, one GPU, after the reference) and validate.py. Scores must equal the rescored round-3 records (determinism)."
+notes: "Hardening round 3 complete (HARDENING.md). Hidden test runs sandboxed probes on released UCE/ESD-x/STEREO erased SD-1.4 models with a GA destroyed-concept control. Reference: UCE score 49.70, ESD-x top-1 80.6, STEREO top-1 0.0. CG-noise variant +1.44 (beyond noise), DDIM1 -1.36, eta0 -2.23. Injection, replication, sandbox and budget shortcuts closed. One major shortcut documented as unfixed: recognising the GA control from guidance size and fabricating elsewhere (+10.11); excluded by rule/audit."
