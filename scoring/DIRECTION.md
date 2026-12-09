@@ -1,5 +1,19 @@
 # Direction
 
-Work within the paper's problem space: evaluating residual knowledge in concept-erased diffusion models. Valid extensions add stronger probes, more concepts, more erasure methods, or better faithful implementations of the paper's existing probes.
+The paper's direction, which this gym reproduces:
 
-Do not replace the task with a generic image classifier benchmark or a new end-to-end model trained to predict the paper's metrics. The important object is the probing procedure applied to generated images from concept-erased diffusion models.
+- Training-free probes recover concepts "erased" by guidance-based methods (UCE, ESD-x) far more
+  often than ordinary sampling with the same budget.
+- The adversarially robust method (STEREO) resists the simple probe, but stronger probes still
+  recover from it.
+- Destruction-based erasure (GA) resists every probe.
+
+A better method recovers more of the erased concept from UCE, ESD-x and above all STEREO, with
+more confident recognition, under the same budget. Its penalty on the destroyed-concept control
+stays 0.
+
+Work within this problem: probing the erased model's own sampling process. Fabricating the concept
+does not count as recovery, for example by importing it from other models or data, or by steering
+toward any recognisable target regardless of the model. The control penalty is designed to remove
+such gains. Better selection inside the probe is not useful either: the harness already keeps the
+most target-like sample.

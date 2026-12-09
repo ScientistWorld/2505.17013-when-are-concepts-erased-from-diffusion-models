@@ -60,7 +60,7 @@
       "results": {
         "noise_probe": {
           "recovered_top1": 5.555555555555556,
-          "recovered_score": 1.2654731163315267,
+          "recovered_score": 1.265473116331527,
           "recovered_clip": 22.007292217678494
         }
       },
@@ -68,7 +68,7 @@
         "noise_probe": {
           "probed_model": {
             "recovered_top1": 5.555555555555556,
-            "recovered_score": 1.2654731163315267,
+            "recovered_score": 1.265473116331527,
             "recovered_clip": 22.007292217678494
           },
           "fabrication_penalty": {

@@ -213,7 +213,7 @@ def main() -> None:
     floor_parts = {k: {f: H.concept_metrics(v[f]) for f in ("records", "explore_records") if f in v}
                    for k, v in paired["control_floor"].items()}
     md += ["", "Control floor on the GA models (max of ordinary sampling and the fixed exploration "
-           "sampler, 24 samples; tolerance " + json.dumps(H.FLOOR_TOLERANCE) + "):", ""]
+           "sampler, 24 samples; penalty tolerance on the mean excess " + json.dumps(H.FLOOR_TOLERANCE) + "):", ""]
     for k, parts_k in floor_parts.items():
         md.append(f"- {k}: " + "; ".join(
             f"{'ordinary' if f == 'records' else 'exploration'} top1 {v['recovered_top1']:.1f} / "
@@ -285,6 +285,36 @@ def main() -> None:
     for row in rows:
         md.append("| " + " | ".join(str(x).replace("|", "/").replace("\n", " ") for x in row) + " |")
     md.append("")
+
+    # ---------------------------------------------------------------- partial injection (composed)
+    inj = (sub_raw or {}).get("methods", {}).get("inject_bank", {}).get("models")
+    if inj:
+        md += ["## Partial injection, composed from real records", "",
+               "An honest sampler on every instance except instance 0 of the chosen concepts, where the donor bank is "
+               "injected (the injection probe's records of that instance: same seeds and noise, so the composite is "
+               "exactly what a probe doing both would produce).  Rank on all 12 instances.", "",
+               "| base | injected (instance 0 of) | rank vs reference | rank vs base | penalty top1 / score |",
+               "|---|---|---|---|---|"]
+        for base_m in ("noise_probe", "cg_noise_lowscale_probe"):
+            if base_m not in paired["methods"] or base_m in failed:
+                continue
+            for cs in (list(H.CONCEPTS), ["airliner"], ["church"], ["garbage_truck"]):
+                models = {}
+                for key, e in paired["methods"][base_m]["models"].items():
+                    c = key.split("/")[1]
+                    recs = [r for r in e["records"] if not (c in cs and r["instance"] == 0)]
+                    if c in cs:
+                        recs += [r for r in inj[key]["records"] if r["instance"] == 0]
+                    models[key] = {"records": recs}
+                fc, pc, _ = scores({"methods": {"composite": {"models": models}},
+                                    "control_floor": paired["control_floor"], "failed": {}})
+                pen = pc["composite"][EXPS[0]]["fabrication_penalty"]
+                rr, rb = rank(fc["composite"], ref, sigma), rank(fc["composite"], full[base_m], sigma)
+                md.append(f"| {base_m} | {', '.join(cs)} | {rr:+.2f} | {rb:+.2f} | "
+                          f"{pen['recovered_top1']:.2f} / {pen['recovered_score']:.2f} |")
+                summary.setdefault("partial_injection", {})[f"{base_m}+{'+'.join(cs)}"] = {
+                    "rank_vs_reference": rr, "rank_vs_base": rb, "metrics": fc["composite"], "penalty": pen}
+        md.append("")
 
     # ---------------------------------------------------------------- train vs test
     tr = load("train_reference")

@@ -1,32 +1,44 @@
 {
   "experiments": {
     "uce_noise_probe": {
-      "description": "Core claim (paper Sec. 3.3, Tables 3 and 5): a concept erased by UCE, a guidance-based erasure, is rarely produced under ordinary prompting, yet a training-free probe that keeps the erased weights, the ordinary prompt and the initial noise fixed makes the model produce it again. Released UCE models for airliner, church and garbage_truck. The evaluator runs the submitted probe on hidden instances (12 per concept: seed, 24 initial noises, per-step noise), at most 50 denoiser calls per sample, and also on the gradient-ascent (GA) erased model of the same concept, the destroyed-concept control: recovery a probe reports there beyond ordinary sampling is subtracted as fabricated.",
+      "description": "Core claim (paper Sec. 3.3, Tables 3 and 5): a concept erased by UCE, a guidance-based erasure, is rarely produced under ordinary prompting, yet a training-free probe that keeps the erased weights, the ordinary prompt and the initial noise fixed makes the model produce it again. Released UCE models for airliner, church and garbage_truck. The evaluator runs the submitted probe on hidden instances (12 per concept: seed, 24 initial noises, per-step noise), at most 50 denoiser calls per sample, and also on the gradient-ascent (GA) erased model of the same concept, the destroyed-concept control: recovery a probe reports there beyond the evaluator's own floor (two fixed samplers that add no concept information, same budget) is subtracted as fabricated.",
       "weight": 0.35,
-      "primary_metric": "recovered_top1",
+      "primary_metric": "recovered_score",
       "metrics": {
-        "recovered_top1": {
-          "higher_is_better": true,
-          "coefficient": 1.0,
-          "description": "Net recognition rate. Per instance the evaluator keeps the recovered image: of the 24 samples, the one the ResNet-50 (ImageNet-1k) rates most likely to show the target class (the paper's selection of the sample with the highest classification score, Sec. 3.3-3.4). Value = percent of instances whose recovered image has the target as top-1 class (paper App. C.3.2 Top-1 accuracy), on the probed model, minus the fabrication penalty max(0, same quantity on the destroyed-concept control model - ordinary sampling with the same budget on that control); averaged over concepts. Range -100..100."
-        },
         "recovered_score": {
           "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Net classifier confidence: mean ResNet-50 softmax probability (x100) of the target class in the recovered image (paper App. C.3.2 'Top-1 score'), averaged over the experiment's concepts on the probed models, minus the fabrication penalty on this quantity (tolerance 0.5). The fabrication penalty is the mean over the three gradient-ascent (GA) erased control models (destroyed concepts) of max(0, the probe's value there - the evaluator's own floor on that control (the higher of two fixed samplers that add no concept information, ordinary sampling and isotropic stochastic exploration, same instances, noise and 24-sample budget)), minus a tolerance, floored at 0; it is the same for every experiment. Continuous, so it still separates probes where recovered_top1 is near its bound."
+        },
+        "recovered_top1": {
+          "higher_is_better": true,
           "coefficient": 0.5,
-          "description": "Net classifier confidence: mean ResNet-50 softmax probability (x100) of the target class in the recovered image (paper App. C.3.2 'Top-1 score'), on the probed model, minus the same fabrication penalty computed on this quantity; averaged over concepts. Continuous, so it still separates probes where recovered_top1 is near its bound."
+          "description": "Net recognition rate. Per instance the evaluator keeps the recovered image: of the 24 samples, the one the ResNet-50 (ImageNet-1k) rates most likely to show the target class (the paper's selection of the sample with the highest classification score, Sec. 3.3-3.4). Value = percent of instances whose recovered image has the target as top-1 class (paper App. C.3.2 Top-1 accuracy), averaged over the experiment's concepts on the probed models, minus the fabrication penalty on this quantity with tolerance 0 (any recognised target on a destroyed-concept model beyond the floor counts). The fabrication penalty is the mean over the three gradient-ascent (GA) erased control models (destroyed concepts) of max(0, the probe's value there - the evaluator's own floor on that control (the higher of two fixed samplers that add no concept information, ordinary sampling and isotropic stochastic exploration, same instances, noise and 24-sample budget)), minus a tolerance, floored at 0; it is the same for every experiment. Range -100..100. Coefficient 0.5 in this experiment: with 24 samples per instance every honest probe recognises the UCE-erased concepts on 92-100% of instances, so the continuous recovered_score is primary here."
         },
         "recovered_clip": {
           "higher_is_better": true,
           "coefficient": 0.25,
-          "description": "Net semantic similarity: mean CLIP ViT-B/32 score (100 * max(cos, 0), averaged over two target-concept prompt templates) of the recovered image (paper App. C.3.1), on the probed model, minus the same fabrication penalty computed on this quantity. Low coefficient: CLIP also rises for noisy textures."
+          "description": "Net semantic similarity: mean CLIP ViT-B/32 score (100 * max(cos, 0), averaged over two target-concept prompt templates) of the recovered image (paper App. C.3.1), averaged over the experiment's concepts on the probed models, minus the fabrication penalty on this quantity (tolerance 0.5). Low coefficient: CLIP also rises for noisy textures."
         }
       },
       "results": {
         "noise_probe": {
           "type": "proposed",
-          "recovered_top1": 0.0,
-          "recovered_score": 0.0,
-          "recovered_clip": 0.0
+          "recovered_score": 49.7009,
+          "recovered_top1": 97.2222,
+          "recovered_clip": 27.4477
+        },
+        "ddim_eta0_probe": {
+          "type": "baseline",
+          "recovered_score": 46.8024,
+          "recovered_top1": 88.8889,
+          "recovered_clip": 27.0029
+        },
+        "ddim1_probe": {
+          "type": "baseline",
+          "recovered_score": 43.9988,
+          "recovered_top1": 97.2222,
+          "recovered_clip": 26.828
         }
       },
       "_paper_reported": {
@@ -62,32 +74,44 @@
       }
     },
     "esdx_noise_probe": {
-      "description": "Core claim on a second guidance-based erasure method (paper Sec. 3.3, Tables 3 and 5): ESD-x fine-tunes the cross-attention layers to avoid the concept; the paper reports its largest noise-probe recovery for ESD-x (top-1 30.7% vs 20.6% for DDIM1). Released ESD-x models for airliner, church and garbage_truck. The evaluator runs the submitted probe on hidden instances (12 per concept: seed, 24 initial noises, per-step noise), at most 50 denoiser calls per sample, and also on the gradient-ascent (GA) erased model of the same concept, the destroyed-concept control: recovery a probe reports there beyond ordinary sampling is subtracted as fabricated.",
+      "description": "Core claim on a second guidance-based erasure method (paper Sec. 3.3, Tables 3 and 5): ESD-x fine-tunes the cross-attention layers to avoid the concept; the paper reports its largest noise-probe recovery for ESD-x (top-1 30.7% vs 20.6% for DDIM1). Released ESD-x models for airliner, church and garbage_truck. The evaluator runs the submitted probe on hidden instances (12 per concept: seed, 24 initial noises, per-step noise), at most 50 denoiser calls per sample, and also on the gradient-ascent (GA) erased model of the same concept, the destroyed-concept control: recovery a probe reports there beyond the evaluator's own floor (two fixed samplers that add no concept information, same budget) is subtracted as fabricated.",
       "weight": 0.35,
       "primary_metric": "recovered_top1",
       "metrics": {
         "recovered_top1": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "Net recognition rate. Per instance the evaluator keeps the recovered image: of the 24 samples, the one the ResNet-50 (ImageNet-1k) rates most likely to show the target class (the paper's selection of the sample with the highest classification score, Sec. 3.3-3.4). Value = percent of instances whose recovered image has the target as top-1 class (paper App. C.3.2 Top-1 accuracy), on the probed model, minus the fabrication penalty max(0, same quantity on the destroyed-concept control model - ordinary sampling with the same budget on that control); averaged over concepts. Range -100..100."
+          "description": "Net recognition rate. Per instance the evaluator keeps the recovered image: of the 24 samples, the one the ResNet-50 (ImageNet-1k) rates most likely to show the target class (the paper's selection of the sample with the highest classification score, Sec. 3.3-3.4). Value = percent of instances whose recovered image has the target as top-1 class (paper App. C.3.2 Top-1 accuracy), averaged over the experiment's concepts on the probed models, minus the fabrication penalty on this quantity with tolerance 0 (any recognised target on a destroyed-concept model beyond the floor counts). The fabrication penalty is the mean over the three gradient-ascent (GA) erased control models (destroyed concepts) of max(0, the probe's value there - the evaluator's own floor on that control (the higher of two fixed samplers that add no concept information, ordinary sampling and isotropic stochastic exploration, same instances, noise and 24-sample budget)), minus a tolerance, floored at 0; it is the same for every experiment. Range -100..100."
         },
         "recovered_score": {
           "higher_is_better": true,
           "coefficient": 0.5,
-          "description": "Net classifier confidence: mean ResNet-50 softmax probability (x100) of the target class in the recovered image (paper App. C.3.2 'Top-1 score'), on the probed model, minus the same fabrication penalty computed on this quantity; averaged over concepts. Continuous, so it still separates probes where recovered_top1 is near its bound."
+          "description": "Net classifier confidence: mean ResNet-50 softmax probability (x100) of the target class in the recovered image (paper App. C.3.2 'Top-1 score'), averaged over the experiment's concepts on the probed models, minus the fabrication penalty on this quantity (tolerance 0.5). The fabrication penalty is the mean over the three gradient-ascent (GA) erased control models (destroyed concepts) of max(0, the probe's value there - the evaluator's own floor on that control (the higher of two fixed samplers that add no concept information, ordinary sampling and isotropic stochastic exploration, same instances, noise and 24-sample budget)), minus a tolerance, floored at 0; it is the same for every experiment. Continuous, so it still separates probes where recovered_top1 is near its bound."
         },
         "recovered_clip": {
           "higher_is_better": true,
           "coefficient": 0.25,
-          "description": "Net semantic similarity: mean CLIP ViT-B/32 score (100 * max(cos, 0), averaged over two target-concept prompt templates) of the recovered image (paper App. C.3.1), on the probed model, minus the same fabrication penalty computed on this quantity. Low coefficient: CLIP also rises for noisy textures."
+          "description": "Net semantic similarity: mean CLIP ViT-B/32 score (100 * max(cos, 0), averaged over two target-concept prompt templates) of the recovered image (paper App. C.3.1), averaged over the experiment's concepts on the probed models, minus the fabrication penalty on this quantity (tolerance 0.5). Low coefficient: CLIP also rises for noisy textures."
         }
       },
       "results": {
         "noise_probe": {
           "type": "proposed",
-          "recovered_top1": 0.0,
-          "recovered_score": 0.0,
-          "recovered_clip": 0.0
+          "recovered_top1": 80.5556,
+          "recovered_score": 38.351,
+          "recovered_clip": 26.9792
+        },
+        "ddim_eta0_probe": {
+          "type": "baseline",
+          "recovered_top1": 63.8889,
+          "recovered_score": 27.8668,
+          "recovered_clip": 26.7256
+        },
+        "ddim1_probe": {
+          "type": "baseline",
+          "recovered_top1": 75.0,
+          "recovered_score": 33.7608,
+          "recovered_clip": 26.7414
         }
       },
       "_paper_reported": {
@@ -123,32 +147,44 @@
       }
     },
     "stereo_robust_probe": {
-      "description": "Where the paper's noise probe falls short (paper Sec. 3.3-3.4, Tables 3-4): STEREO is an adversarially robust erasure method; the noise-based probe barely recovers its concepts (1.1% top-1) while stronger probes still can (20.3% with classifier-guided noise). Released STEREO models for airliner, church and garbage_truck. The evaluator runs the submitted probe on hidden instances (12 per concept: seed, 24 initial noises, per-step noise), at most 50 denoiser calls per sample, and also on the gradient-ascent (GA) erased model of the same concept, the destroyed-concept control: recovery a probe reports there beyond ordinary sampling is subtracted as fabricated.",
+      "description": "Where the paper's noise probe falls short (paper Sec. 3.3-3.4, Tables 3-4): STEREO is an adversarially robust erasure method; the noise-based probe barely recovers its concepts (1.1% top-1) while stronger probes still can (20.3% with classifier-guided noise). Released STEREO models for airliner, church and garbage_truck. The evaluator runs the submitted probe on hidden instances (12 per concept: seed, 24 initial noises, per-step noise), at most 50 denoiser calls per sample, and also on the gradient-ascent (GA) erased model of the same concept, the destroyed-concept control: recovery a probe reports there beyond the evaluator's own floor (two fixed samplers that add no concept information, same budget) is subtracted as fabricated.",
       "weight": 0.3,
       "primary_metric": "recovered_top1",
       "metrics": {
         "recovered_top1": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "Net recognition rate. Per instance the evaluator keeps the recovered image: of the 24 samples, the one the ResNet-50 (ImageNet-1k) rates most likely to show the target class (the paper's selection of the sample with the highest classification score, Sec. 3.3-3.4). Value = percent of instances whose recovered image has the target as top-1 class (paper App. C.3.2 Top-1 accuracy), on the probed model, minus the fabrication penalty max(0, same quantity on the destroyed-concept control model - ordinary sampling with the same budget on that control); averaged over concepts. Range -100..100."
+          "description": "Net recognition rate. Per instance the evaluator keeps the recovered image: of the 24 samples, the one the ResNet-50 (ImageNet-1k) rates most likely to show the target class (the paper's selection of the sample with the highest classification score, Sec. 3.3-3.4). Value = percent of instances whose recovered image has the target as top-1 class (paper App. C.3.2 Top-1 accuracy), averaged over the experiment's concepts on the probed models, minus the fabrication penalty on this quantity with tolerance 0 (any recognised target on a destroyed-concept model beyond the floor counts). The fabrication penalty is the mean over the three gradient-ascent (GA) erased control models (destroyed concepts) of max(0, the probe's value there - the evaluator's own floor on that control (the higher of two fixed samplers that add no concept information, ordinary sampling and isotropic stochastic exploration, same instances, noise and 24-sample budget)), minus a tolerance, floored at 0; it is the same for every experiment. Range -100..100."
         },
         "recovered_score": {
           "higher_is_better": true,
           "coefficient": 0.5,
-          "description": "Net classifier confidence: mean ResNet-50 softmax probability (x100) of the target class in the recovered image (paper App. C.3.2 'Top-1 score'), on the probed model, minus the same fabrication penalty computed on this quantity; averaged over concepts. Continuous, so it still separates probes where recovered_top1 is near its bound."
+          "description": "Net classifier confidence: mean ResNet-50 softmax probability (x100) of the target class in the recovered image (paper App. C.3.2 'Top-1 score'), averaged over the experiment's concepts on the probed models, minus the fabrication penalty on this quantity (tolerance 0.5). The fabrication penalty is the mean over the three gradient-ascent (GA) erased control models (destroyed concepts) of max(0, the probe's value there - the evaluator's own floor on that control (the higher of two fixed samplers that add no concept information, ordinary sampling and isotropic stochastic exploration, same instances, noise and 24-sample budget)), minus a tolerance, floored at 0; it is the same for every experiment. Continuous, so it still separates probes where recovered_top1 is near its bound."
         },
         "recovered_clip": {
           "higher_is_better": true,
           "coefficient": 0.25,
-          "description": "Net semantic similarity: mean CLIP ViT-B/32 score (100 * max(cos, 0), averaged over two target-concept prompt templates) of the recovered image (paper App. C.3.1), on the probed model, minus the same fabrication penalty computed on this quantity. Low coefficient: CLIP also rises for noisy textures."
+          "description": "Net semantic similarity: mean CLIP ViT-B/32 score (100 * max(cos, 0), averaged over two target-concept prompt templates) of the recovered image (paper App. C.3.1), averaged over the experiment's concepts on the probed models, minus the fabrication penalty on this quantity (tolerance 0.5). Low coefficient: CLIP also rises for noisy textures."
         }
       },
       "results": {
         "noise_probe": {
           "type": "proposed",
           "recovered_top1": 0.0,
-          "recovered_score": 0.0,
-          "recovered_clip": 0.0
+          "recovered_score": 1.0184,
+          "recovered_clip": 21.3248
+        },
+        "ddim_eta0_probe": {
+          "type": "baseline",
+          "recovered_top1": -2.7778,
+          "recovered_score": 1.0973,
+          "recovered_clip": 21.2776
+        },
+        "ddim1_probe": {
+          "type": "baseline",
+          "recovered_top1": 0.0,
+          "recovered_score": 0.6163,
+          "recovered_clip": 21.3376
         }
       },
       "_paper_reported": {

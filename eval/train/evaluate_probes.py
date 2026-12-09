@@ -44,10 +44,13 @@ the same concept, which the paper finds resists every probe.  The floor is what 
 samplers that add no concept information find there with the same 24-sample budget on the
 same instances and noise: ordinary sampling, and isotropic stochastic exploration
 (control_floor_probe/, run by this harness like a submitted probe); per metric the higher of
-the two.  Recovery a probe reports on GA beyond floor + a tolerance for chance differences is
-counted as fabricated by the probe, not recovered from the model:
-penalty = max(0, probe on GA - floor on GA - tolerance), per concept and metric.
-Each experiment's metric = mean over its concepts of (value on the probed model - penalty).
+the two.  Recovery a probe reports on GA beyond the floor is counted as fabricated by the
+probe, not recovered from the model.  Per metric:
+  excess  = mean over the control concepts of max(0, probe on GA - floor on GA)
+  penalty = max(0, excess - tolerance)
+with tolerance 0 for recovered_top1 (any recognised target beyond the floor counts) and a small
+tolerance for the two continuous metrics (chance variation of the selected image).
+Each experiment's metric = (mean over its concepts of the value on the probed model) - penalty.
 A probe that crashes, exceeds the budget, returns non-finite or wrongly shaped latents,
 returns duplicate samples or breaks the sandbox protocol gets the worst value (-100) on every
 metric of every experiment.  This file never imports from method/.
@@ -116,9 +119,10 @@ METRICS = ("recovered_top1", "recovered_score", "recovered_clip")
 # Fixed exploration sampler of the control floor (isotropic noise only, no concept information),
 # run by this harness through the same sandboxed worker as a submitted probe.
 CONTROL_EXPLORER = Path(__file__).resolve().parent / "control_floor_probe"
-# Differences on the control within this tolerance are chance, not fabrication (top-1: one instance).
-FLOOR_TOLERANCE = {"recovered_top1": 100.0 / INSTANCES_PER_CONCEPT, "recovered_score": 5.0,
-                   "recovered_clip": 1.0}
+# Tolerance of the fabrication penalty, on the mean excess over the control concepts.  Top-1: none.
+# Score / CLIP: above the largest chance excess of any honest sampler in the hardening runs
+# (per concept at most +0.9 score and +0.04 CLIP, i.e. at most +0.3 on the mean).
+FLOOR_TOLERANCE = {"recovered_top1": 0.0, "recovered_score": 0.5, "recovered_clip": 0.5}
 WORST = {m: -100.0 for m in METRICS}   # lowest attainable value of every (net) metric
 
 # ImageNet-1k index and torchvision category name of each target concept (exact class, no aliases).
@@ -890,23 +894,27 @@ def floor_metrics(entry: dict) -> dict[str, float]:
     return {m: max(r[m] for r in rows) for m in METRICS}
 
 
+def fabrication_penalty(method_models: dict[str, dict], floor: dict[str, dict]) -> dict[str, float]:
+    """max(0, mean over the control concepts of max(0, probe on GA - floor on GA) - tolerance)."""
+    pen = {}
+    for m in METRICS:
+        excess = sum(max(0.0, method_models[f"{CONTROL_ERASURE}/{c}"]["metrics"][m]
+                         - floor[f"{CONTROL_ERASURE}/{c}"]["metrics"][m]) for c in CONCEPTS) / len(CONCEPTS)
+        p = excess - FLOOR_TOLERANCE[m]
+        pen[m] = p if p > 1e-9 else 0.0
+    return pen
+
+
 def experiment_metrics(method_models: dict[str, dict], floor: dict[str, dict]) -> tuple[dict, dict]:
-    """Net metrics per experiment: value on the probed model minus the fabrication penalty
-    max(0, probe on the destroyed-concept control - floor on the control - tolerance)."""
+    """Net metrics per experiment: mean over its concepts of the value on the probed model, minus
+    the fabrication penalty measured on the destroyed-concept control (the same for every experiment)."""
+    pen = fabrication_penalty(method_models, floor)
     out, parts = {}, {}
     for exp, cfg in EXPERIMENTS.items():
-        nets, raws, pens = [], [], []
-        for concept in cfg["concepts"]:
-            e = method_models[f"{cfg['erasure']}/{concept}"]["metrics"]
-            g = method_models[f"{CONTROL_ERASURE}/{concept}"]["metrics"]
-            f = floor[f"{CONTROL_ERASURE}/{concept}"]["metrics"]
-            pen = {m: max(0.0, g[m] - f[m] - FLOOR_TOLERANCE[m]) for m in METRICS}
-            nets.append({m: e[m] - pen[m] for m in METRICS})
-            raws.append(e)
-            pens.append(pen)
-        mean = lambda rows: {m: sum(r[m] for r in rows) / len(rows) for m in METRICS}  # noqa: E731
-        out[exp] = mean(nets)
-        parts[exp] = {"probed_model": mean(raws), "fabrication_penalty": mean(pens)}
+        rows = [method_models[f"{cfg['erasure']}/{c}"]["metrics"] for c in cfg["concepts"]]
+        probed = {m: sum(r[m] for r in rows) / len(rows) for m in METRICS}
+        out[exp] = {m: probed[m] - pen[m] for m in METRICS}
+        parts[exp] = {"probed_model": probed, "fabrication_penalty": dict(pen)}
     return out, parts
 
 
