@@ -2,4 +2,4 @@ action: submit
 gpus: 2
 test: false
 milestone: core_claim_plus
-notes: "Hardening round 3 check: smoke (real probes, fail-fast shortcuts, multi-GPU split, exploration floor), injection bank, then the reference alone on the hidden test and train (both GPUs), then DDIM eta0 / fail-fast shortcuts / determinism / DDIM1 / train eta0 on GPU0 and CG-lowscale / shortcut subset (injection, replication, over-noising) / train CG / CG released scales on GPU1; analyze + validate. Variant runs that would overrun the 6 h limit are skipped by the driver (never the reference)."
+notes: "Final check: scripts/run.sh end to end with the final evaluator (reference alone: method.sh, evaluate.sh on train, evaluate_test.sh on hidden test, both GPUs); then GA-control fingerprinting on train instances (redteam/hardening/fingerprint.py, one GPU, after the reference) and validate.py. Scores must equal the rescored round-3 records (determinism)."
